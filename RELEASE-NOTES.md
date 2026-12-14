@@ -31,6 +31,8 @@ Heuristic false positives can occur with game patching and modding utilities bec
 
 No malicious behavioural signatures or network communications were reported during sandbox analysis.
 
+The suspected false positive has been reported to VirusTotal support for referral to Tamiza and is awaiting review.
+
 The full report is provided for transparency and independent review.
 
 SHA-256 of `XXL2Enhanced.exe`:
