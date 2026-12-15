@@ -2,7 +2,7 @@
 
 **Unofficial Performance, Camera & Controls Overhaul**
 
-A community-made patch for **Asterix & Obelix XXL 2 (2018)** on Windows. It addresses low FPS, stuttering, awkward keyboard controls and the original game's camera problems.
+A community-made patch for **Asterix & Obelix XXL 2 (2018)** on Windows. It addresses low FPS, stuttering, broken keyboard controls and the original game's camera problems.
 
 ## What it changes
 
