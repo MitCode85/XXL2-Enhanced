@@ -5,7 +5,7 @@ Initial independent testing release of XXL 2 Enhanced, an unofficial performance
 ## Changes
 
 - Engine timing and low-FPS corrections; smoother keyboard movement.
-- Modern keyboard and mouse controls as standard.
+- Modern keyboard and mouse controls as standard, including WASD and ZQSD (AZERTY) movement.
 - Improved camera collision handling, zoom recovery, obstruction protection and near-vertical focus, with native smoothing retained.
 - Automatic backups and reversible installation.
 
