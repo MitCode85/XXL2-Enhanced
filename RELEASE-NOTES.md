@@ -17,6 +17,8 @@ Windows, Steam and GOG editions of the 2018 remaster. The camera fixes have been
 
 Download and extract the ZIP, close the game, run the included patcher, select your installation and apply the fixes. Launch normally. To uninstall, close the game and use Remove XXL 2 Enhanced.
 
+Steam testers: please share your gameplay feedback, including successful tests, in the [Steam community discussion](https://steamcommunity.com/app/887060/discussions/0/573809425300674024/). For detailed bug reports, use [GitHub Issues](https://github.com/MitCode85/XXL2-Enhanced/issues/new).
+
 Please see the [testing guide](https://github.com/MitCode85/XXL2-Enhanced/blob/main/TESTING.md) and report any issues with your game edition, Windows version, CPU/GPU and reproduction steps.
 
 This is a pre-release for testing, not a final public release. A legitimate copy of the game is required. No game executables are included.
