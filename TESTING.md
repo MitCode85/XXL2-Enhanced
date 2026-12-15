@@ -7,6 +7,7 @@ Thank you for volunteering to test the patch. The main goal of this preview is t
 - Use the 2018 Windows remaster, not the original 2005 release.
 - If possible, begin with a clean Steam or GOG installation. Tell us if you have previously installed a low-FPS workaround or other patch.
 - Close the game before applying or removing the patch. Keep the patcher's backup folder.
+- If Windows displays a security warning, see [Windows security prompts](README.md#windows-security-prompts) for file verification and instructions. Report any antivirus detections or launch blocks, including the exact warning and your Windows version.
 
 ## What to try
 
