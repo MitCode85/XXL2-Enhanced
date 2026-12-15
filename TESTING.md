@@ -5,7 +5,8 @@ Thank you for volunteering to test the patch. The main goal of this preview is t
 ## Before installing
 
 - Use the Steam or GOG Windows edition of the 2018 remaster.
-- If you previously applied the online FPS hex edit or another executable patch, back up your existing modifications and restore clean game files before installing. On Steam, right-click the game in your Library, select **Properties → Installed Files → Verify integrity of game files**. On GOG, use your installation's verify or repair option. Tell us if you previously used another patch.
+- Already applied the known 2020 FPS hex edit? Leave it in place. The patcher automatically replaces it and restores it again if you remove XXL 2 Enhanced. Please mention it in your feedback.
+- For other executable modifications, keep your backups before testing. If the patcher reports an unsupported game, you can restore clean game files using your store's verify or repair option. On Steam, right-click the game in your Library and select **Properties → Installed Files → Verify integrity of game files**. Tell us if you previously used another patch.
 - Close the game before applying or removing the patch. Keep the patcher's backup folder.
 - The first installation replaces existing keyboard bindings with the modern defaults and backs up the previous settings. You can rebind controls afterwards in the game.
 - Follow the [quick installation guide](README.md#quick-install) and see the [default controls](README.md#default-controls).
