@@ -15,9 +15,11 @@ Modern controls and core fixes are standard. Native gamepad support is retained.
 
 ## Testing release
 
-[View releases](https://github.com/MitCode85/XXL2-Enhanced/releases) · [Testing guide](TESTING.md) · [Report a problem](https://github.com/MitCode85/XXL2-Enhanced/issues/new)
+[View releases](https://github.com/MitCode85/XXL2-Enhanced/releases) · [Testing guide](TESTING.md) · [Steam feedback](https://steamcommunity.com/app/887060/discussions/0/573809425300674024/) · [Report a problem](https://github.com/MitCode85/XXL2-Enhanced/issues/new)
 
 The first testing release is v0.1.16-beta. The camera corrections have been tested in native GOG gameplay. The integrated Steam implementation has undergone static verification and emulation; independent native Steam gameplay testing is still required.
+
+Steam testers are encouraged to share gameplay feedback and results in the [Steam community discussion](https://steamcommunity.com/app/887060/discussions/0/573809425300674024/). Detailed bug reports are welcome through GitHub Issues.
 
 ### Installation
 
