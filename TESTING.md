@@ -29,6 +29,6 @@ Please include:
 - What happened, where in the game, and how to reproduce it.
 - Screenshots or short recordings if helpful.
 
-You can use [GitHub Issues](https://github.com/MitCode85/XXL2-Enhanced/issues/new) or reply to the maintainer directly. Do not upload proprietary game executables, personal information or complete game files to public issues.
+Steam testers: please share your gameplay feedback, including successful tests, in the [Steam community discussion](https://steamcommunity.com/app/887060/discussions/0/573809425300674024/). For detailed bug reports, use [GitHub Issues](https://github.com/MitCode85/XXL2-Enhanced/issues/new). You can also reply to the maintainer directly. Do not upload proprietary game executables, personal information or complete game files to public issues.
 
 Native GOG testing of the camera corrections has been successful. Steam has been checked statically and under emulation; your gameplay feedback is especially valuable. This is a testing preview, not a final release.
