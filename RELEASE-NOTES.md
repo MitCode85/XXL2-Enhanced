@@ -4,7 +4,7 @@ XXL 2 Enhanced is an unofficial performance, camera and controls overhaul for As
 
 **Download the Windows tester ZIP under Assets on the [release page](https://github.com/MitCode85/XXL2-Enhanced/releases/tag/v0.1.16-beta).** Do not download the automatically generated Source code archives.
 
-**Already tried the old FPS hex edit?** This is a different fix, not a repackaging of the existing workaround. It addresses the engine's timing and gameplay update problems while retaining multithreading, as well as adding the camera and input fixes.
+**Already tried the old FPS hex edit?** No need to undo it. XXL 2 Enhanced automatically recognises and replaces the known 2020 workaround with a new engine timing fix that retains multithreading, alongside the gameplay update, camera and input fixes. Removing XXL 2 Enhanced restores the game as it was found, including the old workaround if it was already present.
 
 ## Changes
 
@@ -29,7 +29,7 @@ This is a testing preview, not a final release. A legitimate copy of the game is
 3. Run `XXL2Enhanced.exe`. It should find your game; if not, click **Browse** and select `oXXL2Game.exe` in your game folder.
 4. If the essential fixes are available, leave the settings at their defaults for the first test and click **Apply changes**. Then launch the game normally through Steam or GOG. If the patcher reports an unsupported game or incomplete setup, send us its **Details** before continuing.
 
-If you previously applied the old FPS hex edit or another executable patch, first back up your existing modifications and restore clean game files using your store's verify or repair option. [More testing guidance](https://github.com/MitCode85/XXL2-Enhanced/blob/main/TESTING.md).
+If you have applied other executable modifications, back them up before testing. If the patcher reports an unsupported game, you can restore clean game files with your store's verify or repair option. [More testing guidance](https://github.com/MitCode85/XXL2-Enhanced/blob/main/TESTING.md).
 
 **Key bindings:** The first installation replaces existing keyboard bindings with the modern defaults and backs up the previous settings. You can rebind controls afterwards in the game. The patcher does not open save-game files.
 
