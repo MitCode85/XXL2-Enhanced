@@ -7,7 +7,7 @@ A community-made patch for **Asterix & Obelix XXL 2 (2018)** on Windows. It addr
 ## What it changes
 
 - **Performance:** corrects engine timing and gameplay update starvation, while retaining the original engine's multithreading.
-- **Modern controls:** WASD movement, mouse-look and mouse-wheel zoom, with configurable bindings and mouse settings.
+- **Modern controls:** WASD / ZQSD (AZERTY) movement, mouse-look and mouse-wheel zoom, with configurable bindings and mouse settings.
 - **Camera:** improved collision handling, zoom recovery, character visibility and near-vertical focus. Retains native camera smoothing.
 - **Installation:** executable compatibility checks, automatic backups and reversible patching.
 
