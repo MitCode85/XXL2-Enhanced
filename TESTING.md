@@ -5,7 +5,7 @@ Thank you for volunteering to test the patch. The main goal of this preview is t
 ## Before installing
 
 - Use the Steam or GOG Windows edition of the 2018 remaster.
-- If possible, begin with a clean Steam or GOG installation. Tell us if you have previously installed a low-FPS workaround or other patch.
+- If you previously applied the online FPS hex edit or another executable patch, restore a clean game installation (or verify/repair the game files) before applying XXL 2 Enhanced. Tell us if you have previously used another patch.
 - Close the game before applying or removing the patch. Keep the patcher's backup folder.
 - If Windows displays a security warning, see [Windows security prompts](README.md#windows-security-prompts) for file verification and instructions. Report any antivirus detections or launch blocks, including the exact warning and your Windows version.
 
