@@ -52,8 +52,8 @@ If Windows displays a warning, see [Windows security prompts](#windows-security-
 | Kick | Right mouse button |
 | Grab | Shift |
 | Jump | Space |
-| Switch character | Tab |
-| Dogmatix’ attack | E |
+| Switch hero | Tab |
+| Dogmatix' attack | E |
 | Camera left/right | 1 / 2 |
 
 Mouse sensitivity, wheel zoom and horizontal inversion can be changed in the patcher with the game closed.
