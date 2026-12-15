@@ -95,8 +95,7 @@ Compare the result with the SHA-256 above. If you have verified the download and
 
 </details>
 
-## Credits
+## Acknowledgements
 
-- **MitCode85** — project and engineering of the input, engine and camera fixes.
 - **ccollomb** — the [original 2020 low-FPS workaround](https://steamcommunity.com/app/887060/discussions/0/3344417177391769135/), whose investigation helped inform the new engine timing correction.
 - **PCGamingWiki** — [community documentation and aspect-ratio workaround](https://www.pcgamingwiki.com/wiki/Asterix_%26_Obelix_XXL_2).
