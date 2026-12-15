@@ -2,6 +2,8 @@
 
 Initial independent testing release of XXL 2 Enhanced, an unofficial performance, camera and controls overhaul for Asterix & Obelix XXL 2 (2018).
 
+**Already tried the existing FPS hex edit?** XXL 2 Enhanced is a separate fix, not a repackaging of that workaround. It corrects engine timing and gameplay update starvation while retaining the game's multithreading, with additional keyboard, mouse and camera fixes.
+
 ## Changes
 
 - Engine timing and low-FPS corrections; smoother keyboard movement.
