@@ -14,7 +14,7 @@ Thank you for volunteering to test the patch. The main goal of this preview is t
 You do not need to complete the whole game or run benchmarks.
 
 - Compare FPS and movement smoothness with the original game, if possible in the same location.
-- Try WASD movement, mouse-look, zoom, jumping, grabbing and combat. Check any custom key bindings and controller input you normally use.
+- Try WASD or ZQSD (AZERTY) movement, mouse-look, zoom, jumping, grabbing and combat. Check any custom key bindings and controller input you normally use.
 - Move and rotate the camera in opposite directions around pillars, walls and narrow spaces. Try close zoom on slopes.
 - Check scripted cameras, cutscenes and level transitions during normal gameplay.
 - Report any crashes, unexpected behaviour, installation failures or problems removing the patch.
