@@ -53,7 +53,7 @@ If Windows displays a warning, see [Windows security prompts](#windows-security-
 | Grab | Shift |
 | Jump | Space |
 | Switch character | Tab |
-| Idefix | E |
+| Dogmatix’ attack | E |
 | Camera left/right | 1 / 2 |
 
 Mouse sensitivity, wheel zoom and horizontal inversion can be changed in the patcher with the game closed.
