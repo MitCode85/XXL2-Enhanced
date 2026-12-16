@@ -8,7 +8,7 @@ A community-made patch for **Asterix & Obelix XXL 2 (2018)** on Windows. It tack
 
 [Testing guide](TESTING.md) · [Steam feedback](https://steamcommunity.com/app/887060/discussions/0/573809425300674024/) · [Report a problem](https://github.com/MitCode85/XXL2-Enhanced/issues/new)
 
-**Already tried the old FPS hex edit?** No need to undo it. XXL 2 Enhanced automatically recognises and replaces the known 2020 workaround with a new engine timing fix that retains multithreading, alongside the gameplay update, camera and input fixes. Removing XXL 2 Enhanced restores the game as it was found, including the old workaround if it was already present.
+**Already tried the old FPS hex edit?** No need to undo it. XXL 2 Enhanced automatically recognises and replaces the known 2020 workaround with a new engine timing fix that retains multithreading, alongside the gameplay update, camera and input fixes. Removing XXL 2 Enhanced restores the pre-patch game executable, including the old workaround if it was already present.
 
 ## What it changes
 
@@ -18,11 +18,11 @@ A community-made patch for **Asterix & Obelix XXL 2 (2018)** on Windows. It tack
 - **Improved camera:** keeps the character visible where possible, handles walls and narrow spaces more smoothly, and restores zoom after obstacles.
 - **Easy installation and removal:** checks game compatibility, automatically backs up the game executable and can undo the changes.
 
-Controllers still work. The core fixes and modern controls are standard. The patcher has no telemetry or automatic updater and does not require a separate background program.
+Controllers still work. The patcher is standalone, with no telemetry or automatic updater.
 
 ## Compatibility
 
-For the Windows editions of the 2018 remaster on Steam and GOG. The earlier camera fixes have been gameplay-tested on GOG, and the integrated patcher has undergone automated checks and emulation for both editions. Native Steam gameplay testing is still needed.
+For the Windows editions of the 2018 remaster on Steam and GOG. Earlier camera fixes were gameplay-tested on GOG. Automated checks covered both editions during development, but the full suite was not repeated for this preview. Further gameplay testing is needed, especially on Steam.
 
 This is a testing preview, not a final release.
 
@@ -68,9 +68,7 @@ You do not need to complete the game or run benchmarks. The [testing guide](TEST
 
 **v0.1.16-beta (Windows patcher)** — [VirusTotal analysis — 1/69 detections](https://www.virustotal.com/gui/file/f2bfd81c9b0874a373d7223a411313163b5927089af450e15168183791c2688f)
 
-On 14 December 2026, 68 of 69 antivirus engines reported no detection, including Microsoft Defender. The sole detection, Tamiza's `ML:Win64/Generic.T5`, is a suspected false positive. Game patchers can trigger heuristic detections because they modify executables. The detection has been reported to VirusTotal support for referral to Tamiza and is awaiting review.
-
-No malicious behavioural signatures or network communications were reported during sandbox analysis. The full report is linked above for independent review.
+On 14 December 2026, VirusTotal reported one generic detection out of 69 antivirus engines (Tamiza's `ML:Win64/Generic.T5`). This has been reported as a false positive and is awaiting vendor review. Microsoft Defender reported no detection.
 
 SHA-256 of `XXL2Enhanced.exe`:
 
