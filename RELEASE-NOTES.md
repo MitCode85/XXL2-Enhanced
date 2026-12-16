@@ -1,6 +1,6 @@
 # v0.1.16-beta — Tester Preview
 
-XXL 2 Enhanced is an unofficial performance, camera and controls overhaul for Asterix & Obelix XXL 2 (2018).
+XXL 2 Enhanced is an unofficial patch for Asterix & Obelix XXL 2 (2018) that addresses low FPS, stuttering, broken keyboard controls and camera bugs, and adds mouse look.
 
 **[Download XXL2-Enhanced-Tester-Preview.zip](https://github.com/MitCode85/XXL2-Enhanced/releases/download/v0.1.16-beta/XXL2-Enhanced-Tester-Preview.zip)** — includes the Windows patcher and installation instructions.
 
@@ -56,7 +56,7 @@ Mouse sensitivity, wheel zoom and horizontal inversion can be changed in the pat
 
 ## Feedback
 
-Steam testers: please share your gameplay feedback, including successful tests, in the [Steam community discussion](https://steamcommunity.com/app/887060/discussions/0/573809425300674024/). For detailed bug reports, use [GitHub Issues](https://github.com/MitCode85/XXL2-Enhanced/issues/new).
+Steam testers: even a quick confirmation that the patch works on Steam is helpful. Please share your gameplay feedback in the [Steam community discussion](https://steamcommunity.com/app/887060/discussions/0/573809425300674024/). For detailed bug reports, use [GitHub Issues](https://github.com/MitCode85/XXL2-Enhanced/issues/new).
 
 See the [testing guide](https://github.com/MitCode85/XXL2-Enhanced/blob/main/TESTING.md) for what to try.
 
