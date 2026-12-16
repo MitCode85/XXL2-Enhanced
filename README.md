@@ -28,7 +28,7 @@ This is a testing preview, not a final release.
 
 ## Quick install
 
-1. Download the Windows tester ZIP from [the release page](https://github.com/MitCode85/XXL2-Enhanced/releases/tag/v0.1.16-beta), under **Assets** (not either of GitHub's automatically generated **Source code** archives).
+1. Download [XXL2-Enhanced-Tester-Preview.zip](https://github.com/MitCode85/XXL2-Enhanced/releases/download/v0.1.16-beta/XXL2-Enhanced-Tester-Preview.zip) from the release's **Assets** section.
 2. Close the game. Right-click the ZIP and select **Extract All**, then open the extracted folder.
 3. Run `XXL2Enhanced.exe`. It should find your game; if not, click **Browse** and select `oXXL2Game.exe` in your game folder.
 4. If the essential fixes are available, leave the settings at their defaults for the first test and click **Apply changes**. Then launch the game normally through Steam or GOG. If the patcher reports an unsupported game or incomplete setup, send us its **Details** before continuing.
