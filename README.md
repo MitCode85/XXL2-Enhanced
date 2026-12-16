@@ -68,9 +68,9 @@ You do not need to complete the game or run benchmarks. The [testing guide](TEST
 
 ## Security & verification
 
-**v0.1.16-beta (Windows patcher)** — [VirusTotal analysis — 1/69 detections](https://www.virustotal.com/gui/file/f2bfd81c9b0874a373d7223a411313163b5927089af450e15168183791c2688f)
+**v0.1.16-beta (Windows patcher)** — [VirusTotal analysis — 0/68 detections](https://www.virustotal.com/gui/file/f2bfd81c9b0874a373d7223a411313163b5927089af450e15168183791c2688f)
 
-On 14 December 2026, VirusTotal reported one generic detection out of 69 antivirus engines (Tamiza's `ML:Win64/Generic.T5`). This has been reported as a false positive and is awaiting vendor review. Microsoft Defender reported no detection.
+Reanalysed on 16 December 2026: no detections among 68 reporting antivirus engines.
 
 SHA-256 of `XXL2Enhanced.exe`:
 
