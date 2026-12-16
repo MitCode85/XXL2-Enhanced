@@ -2,7 +2,7 @@
 
 XXL 2 Enhanced is an unofficial performance, camera and controls overhaul for Asterix & Obelix XXL 2 (2018).
 
-**Download the Windows tester ZIP under Assets on the [release page](https://github.com/MitCode85/XXL2-Enhanced/releases/tag/v0.1.16-beta).** Do not download the automatically generated Source code archives.
+**[Download XXL2-Enhanced-Tester-Preview.zip](https://github.com/MitCode85/XXL2-Enhanced/releases/download/v0.1.16-beta/XXL2-Enhanced-Tester-Preview.zip)** — includes the Windows patcher and installation instructions.
 
 **Already tried the old FPS hex edit?** No need to undo it. XXL 2 Enhanced automatically recognises and replaces the known 2020 workaround with a new engine timing fix that retains multithreading, alongside the gameplay update, camera and input fixes. Removing XXL 2 Enhanced restores the game as it was found, including the old workaround if it was already present.
 
@@ -24,7 +24,7 @@ This is a testing preview, not a final release. A legitimate copy of the game is
 
 ## Quick install
 
-1. Download the Windows tester ZIP from [the release page](https://github.com/MitCode85/XXL2-Enhanced/releases/tag/v0.1.16-beta), under **Assets** (not either of GitHub's automatically generated **Source code** archives).
+1. Download `XXL2-Enhanced-Tester-Preview.zip` from **Assets** below.
 2. Close the game. Right-click the ZIP and select **Extract All**, then open the extracted folder.
 3. Run `XXL2Enhanced.exe`. It should find your game; if not, click **Browse** and select `oXXL2Game.exe` in your game folder.
 4. If the essential fixes are available, leave the settings at their defaults for the first test and click **Apply changes**. Then launch the game normally through Steam or GOG. If the patcher reports an unsupported game or incomplete setup, send us its **Details** before continuing.
