@@ -26,7 +26,7 @@ You do not need to complete the whole game or run benchmarks.
 
 ## Feedback
 
-Please include:
+Even a quick confirmation that the patch works on Steam is helpful. If you encounter a problem, please include as much of the following as you can:
 
 - Game edition (Steam or GOG) and patch version.
 - Windows version and, if you know them, your CPU and GPU.
