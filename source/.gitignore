@@ -1,0 +1,14 @@
+# Build output and local game fixtures
+/XXL2Enhanced.exe
+/dist/
+/private/
+*.exe
+*.bak
+*.backup*
+*.Backup
+*.bak.json
+*.xxl2fix.lock
+*.tmp
+*.zip
+*.bundle
+*.ob

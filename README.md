@@ -8,6 +8,8 @@ A community-made patch for **Asterix & Obelix XXL 2 (2018)** on Windows. It tack
 
 [Testing guide](TESTING.md) · [Steam feedback](https://steamcommunity.com/app/887060/discussions/0/573809425300674024/) · [Report a problem](https://github.com/MitCode85/XXL2-Enhanced/issues/new)
 
+[Source code and build instructions](source/README.md) · [MIT licence](LICENSE)
+
 **Already tried the old FPS hex edit?** No need to undo it. XXL 2 Enhanced automatically recognises and replaces the known 2020 workaround with a new engine timing fix that retains multithreading, alongside the gameplay update, camera and input fixes. Removing XXL 2 Enhanced restores the pre-patch game executable, including the old workaround if it was already present.
 
 ## What it changes
@@ -106,4 +108,4 @@ Compare the result with the SHA-256 above. If you have verified the download and
 
 This is an unofficial fan project, not affiliated with the game's developers or publishers. A legitimate copy of the 2018 remaster is required. No proprietary game executables are distributed here.
 
-This repository is currently for testing releases and feedback. Source code is not included at this stage; contact the maintainer if you would like to inspect it. Please see the licence and notices included with the testing package.
+The patcher and its source code are available under the [MIT licence](LICENSE). See the [source and build guide](source/README.md) to inspect or build the patcher yourself.
