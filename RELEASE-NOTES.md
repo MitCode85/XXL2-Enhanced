@@ -4,7 +4,7 @@ XXL 2 Enhanced is an unofficial patch for Asterix & Obelix XXL 2 (2018) that add
 
 **[Download XXL2-Enhanced-Tester-Preview.zip](https://github.com/MitCode85/XXL2-Enhanced/releases/download/v0.1.16-beta/XXL2-Enhanced-Tester-Preview.zip)** — includes the Windows patcher and installation instructions.
 
-[Source code and build instructions](https://github.com/MitCode85/XXL2-Enhanced/tree/main/source) · [MIT licence](https://github.com/MitCode85/XXL2-Enhanced/blob/main/LICENSE)
+[Source code and build instructions for v0.1.16-beta](https://github.com/MitCode85/XXL2-Enhanced/tree/ba0af9935a8184e98a9c3a902e613fee73aaf3ff/source) · [MIT licence](https://github.com/MitCode85/XXL2-Enhanced/blob/ba0af9935a8184e98a9c3a902e613fee73aaf3ff/LICENSE)
 
 **Already tried the old FPS hex edit?** No need to undo it. XXL 2 Enhanced automatically recognises and replaces the known 2020 workaround with a new engine timing fix that retains multithreading, alongside the gameplay update, camera and input fixes. Removing XXL 2 Enhanced restores the pre-patch game executable, including the old workaround if it was already present.
 
