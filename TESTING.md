@@ -18,8 +18,10 @@ You do not need to complete the whole game or run benchmarks.
 
 - Compare FPS and movement smoothness with the original game, if possible in the same location.
 - Try WASD or ZQSD (AZERTY) movement, mouse-look, zoom, jumping, grabbing and combat. Check any custom key bindings and controller input you normally use.
-- Walk around pillars, walls and narrow spaces while moving the mouse in the opposite direction. Try zooming in closely on slopes and check whether the camera stays focused on the character.
-- Check scripted cameras, cutscenes and level transitions during normal gameplay.
+- Walk around pillars, walls and narrow spaces while moving the mouse in the opposite direction. Try jumping and attacking near obstacles, and zooming in closely on slopes. Check whether the camera stays focused on the character and returns to your chosen zoom after obstacles.
+- Check scripted cameras, cutscenes, character switches and level transitions during normal gameplay.
+- Check menus, pause, Alt+Tab, save/load and restarting the game.
+- If you try removing the patch, let us know whether the game returns to its previous state.
 - Report any crashes, unexpected behaviour, installation failures or problems removing the patch.
 
 ## Feedback
@@ -34,4 +36,4 @@ Please include:
 
 Steam testers: please share your gameplay feedback, including successful tests, in the [Steam community discussion](https://steamcommunity.com/app/887060/discussions/0/573809425300674024/). For detailed bug reports, use [GitHub Issues](https://github.com/MitCode85/XXL2-Enhanced/issues/new). You can also reply to the maintainer directly. Do not upload proprietary game executables, personal information or complete game files to public issues.
 
-The earlier camera corrections have been gameplay-tested on GOG. Automated checks and emulation have been run for Steam, but your hands-on gameplay feedback is especially valuable. This is a testing preview, not a final release.
+Earlier camera fixes were gameplay-tested on GOG. Automated checks covered both editions during development, but the full suite was not repeated for this preview. Your hands-on gameplay feedback is especially valuable.
