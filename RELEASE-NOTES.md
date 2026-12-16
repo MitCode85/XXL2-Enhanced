@@ -4,7 +4,7 @@ XXL 2 Enhanced is an unofficial performance, camera and controls overhaul for As
 
 **[Download XXL2-Enhanced-Tester-Preview.zip](https://github.com/MitCode85/XXL2-Enhanced/releases/download/v0.1.16-beta/XXL2-Enhanced-Tester-Preview.zip)** — includes the Windows patcher and installation instructions.
 
-**Already tried the old FPS hex edit?** No need to undo it. XXL 2 Enhanced automatically recognises and replaces the known 2020 workaround with a new engine timing fix that retains multithreading, alongside the gameplay update, camera and input fixes. Removing XXL 2 Enhanced restores the game as it was found, including the old workaround if it was already present.
+**Already tried the old FPS hex edit?** No need to undo it. XXL 2 Enhanced automatically recognises and replaces the known 2020 workaround with a new engine timing fix that retains multithreading, alongside the gameplay update, camera and input fixes. Removing XXL 2 Enhanced restores the pre-patch game executable, including the old workaround if it was already present.
 
 ## Changes
 
@@ -14,11 +14,11 @@ XXL 2 Enhanced is an unofficial performance, camera and controls overhaul for As
 - **Improved camera:** keeps the character visible where possible, handles walls and narrow spaces more smoothly, and restores zoom after obstacles.
 - **Easy installation and removal:** checks game compatibility, automatically backs up the game executable and can undo the changes.
 
-Controllers still work. The core fixes and modern controls are standard. The patcher has no telemetry or automatic updater and does not require a separate background program.
+Controllers still work. The patcher is standalone, with no telemetry or automatic updater.
 
 ## Compatibility
 
-For the Windows editions of the 2018 remaster on Steam and GOG. The earlier camera fixes have been gameplay-tested on GOG, and the integrated patcher has undergone automated checks and emulation for both editions. Native Steam gameplay testing is still needed.
+For the Windows editions of the 2018 remaster on Steam and GOG. Earlier camera fixes were gameplay-tested on GOG. Automated checks covered both editions during development, but the full suite was not repeated for this preview. Further gameplay testing is needed, especially on Steam.
 
 This is a testing preview, not a final release. A legitimate copy of the game is required; no proprietary game executables are included.
 
@@ -64,9 +64,7 @@ See the [testing guide](https://github.com/MitCode85/XXL2-Enhanced/blob/main/TES
 
 **v0.1.16-beta (Windows patcher)** — [VirusTotal analysis — 1/69 detections](https://www.virustotal.com/gui/file/f2bfd81c9b0874a373d7223a411313163b5927089af450e15168183791c2688f)
 
-On 14 December 2026, 68 of 69 antivirus engines reported no detection, including Microsoft Defender. The sole detection, Tamiza's `ML:Win64/Generic.T5`, is a suspected false positive. Game patchers can trigger heuristic detections because they modify executables. The detection has been reported to VirusTotal support for referral to Tamiza and is awaiting review.
-
-No malicious behavioural signatures or network communications were reported during sandbox analysis. The full report is linked above for independent review.
+On 14 December 2026, VirusTotal reported one generic detection out of 69 antivirus engines (Tamiza's `ML:Win64/Generic.T5`). This has been reported as a false positive and is awaiting vendor review. Microsoft Defender reported no detection.
 
 SHA-256 of `XXL2Enhanced.exe`:
 
@@ -76,24 +74,7 @@ f2bfd81c9b0874a373d7223a411313163b5927089af450e15168183791c2688f
 
 ### Windows security prompts
 
-The patcher is unsigned. Windows may display a publisher or reputation warning, which is different from a malware detection.
-
-<details>
-<summary>How to verify the download and handle Windows security prompts</summary>
-
-Download the patcher from this repository's Releases page. To check that your extracted executable matches the published build, open PowerShell in its folder and run:
-
-```powershell
-Get-FileHash .\XXL2Enhanced.exe -Algorithm SHA256
-```
-
-Compare the result with the SHA-256 above. If you have verified the download and trust it:
-
-- **Microsoft Defender SmartScreen:** For the "Windows protected your PC" prompt, select **More info → Run anyway**, if available. [About SmartScreen reputation](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation).
-- **Smart App Control (Windows 11):** If the unsigned patcher is blocked, Smart App Control can be disabled under **Windows Security → App & browser control → Smart App Control settings**. There is no individual application exception. Re-enabling it depends on your Windows version. [Microsoft's Smart App Control FAQ](https://support.microsoft.com/en-gb/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions).
-- **Microsoft Defender Antivirus:** Defender did not flag this build in the VirusTotal analysis above, so an exception should not normally be necessary. If you encounter an antivirus detection, please [report it](https://github.com/MitCode85/XXL2-Enhanced/issues/new). If you have verified that the detection is a false positive, you can allow the specific file through **Windows Security → Virus & threat protection → Protection history → Actions → Allow on device**. [Microsoft's Protection History guide](https://support.microsoft.com/en-us/windows/security/windows-security/protection-history-in-the-windows-security-app).
-
-</details>
+The patcher is unsigned, so Windows may display a publisher or reputation warning. See [Windows security prompts and file verification](https://github.com/MitCode85/XXL2-Enhanced#security--verification) for guidance.
 
 ## Acknowledgements
 
