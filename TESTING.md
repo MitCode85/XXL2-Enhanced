@@ -1,6 +1,6 @@
 # Testing XXL 2 Enhanced
 
-Thank you for volunteering to test the patch. The main goal of this preview is to find out how the patch works during normal gameplay, particularly on Steam.
+Thanks for trying XXL 2 Enhanced. This guide explains what to check during normal gameplay and how to share feedback, particularly on Steam.
 
 ## Before installing
 
@@ -34,6 +34,6 @@ Even a quick confirmation that the patch works on Steam is helpful. If you encou
 - What happened, where in the game, and how to reproduce it.
 - Screenshots or short recordings if helpful.
 
-Steam testers: please share your gameplay feedback, including successful tests, in the [Steam community discussion](https://steamcommunity.com/app/887060/discussions/0/573809425300674024/). For detailed bug reports, use [GitHub Issues](https://github.com/MitCode85/XXL2-Enhanced/issues/new). You can also reply to the maintainer directly. Do not upload proprietary game executables, personal information or complete game files to public issues.
+Steam players: please share your gameplay feedback, including successful tests, in the [Steam community discussion](https://steamcommunity.com/app/887060/discussions/0/573809425300674024/). For detailed bug reports, use [GitHub Issues](https://github.com/MitCode85/XXL2-Enhanced/issues/new). You can also reply to the maintainer directly. Do not upload proprietary game executables, personal information or complete game files to public issues.
 
-Earlier camera fixes were gameplay-tested on GOG. Automated checks covered both editions during development, but the full suite was not repeated for this preview. Your hands-on gameplay feedback is especially valuable.
+Earlier camera fixes were gameplay-tested on GOG. Automated checks covered both editions during development, but the full suite was not repeated for this release. Your hands-on gameplay feedback is especially valuable.

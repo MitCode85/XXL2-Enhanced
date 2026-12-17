@@ -4,7 +4,7 @@
 
 A community-made patch for **Asterix & Obelix XXL 2 (2018)** on Windows. It tackles low FPS, stuttering, broken keyboard controls and camera problems.
 
-**[Download tester preview for Windows — v0.1.16-beta](https://github.com/MitCode85/XXL2-Enhanced/releases/tag/v0.1.16-beta)**
+**[Download for Windows — v0.1.16-beta](https://github.com/MitCode85/XXL2-Enhanced/releases/tag/v0.1.16-beta)**
 
 [Testing guide](TESTING.md) · [Steam feedback](https://steamcommunity.com/app/887060/discussions/0/573809425300674024/) · [Report a problem](https://github.com/MitCode85/XXL2-Enhanced/issues/new)
 
@@ -24,16 +24,16 @@ Controllers still work. The patcher is standalone, with no telemetry or automati
 
 ## Compatibility
 
-For the Windows editions of the 2018 remaster on Steam and GOG. Earlier camera fixes were gameplay-tested on GOG. Automated checks covered both editions during development, but the full suite was not repeated for this preview. Further gameplay testing is needed, especially on Steam.
+For the Windows editions of the 2018 remaster on Steam and GOG. Earlier camera fixes were gameplay-tested on GOG. Automated checks covered both editions during development, but the full suite was not repeated for this release. Gameplay feedback is welcome, especially from Steam players.
 
-This is a testing preview, not a final release.
+Currently in beta.
 
 ## Quick install
 
 1. Download [XXL2-Enhanced-Tester-Preview.zip](https://github.com/MitCode85/XXL2-Enhanced/releases/download/v0.1.16-beta/XXL2-Enhanced-Tester-Preview.zip) from the release's **Assets** section.
 2. Close the game. Right-click the ZIP and select **Extract All**, then open the extracted folder.
 3. Run `XXL2Enhanced.exe`. It should find your game; if not, click **Browse** and select `oXXL2Game.exe` in your game folder.
-4. If the essential fixes are available, leave the settings at their defaults for the first test and click **Apply changes**. Then launch the game normally through Steam or GOG. If the patcher reports an unsupported game or incomplete setup, send us its **Details** before continuing.
+4. If the essential fixes are available, leave the settings at their defaults for first use and click **Apply changes**. Then launch the game normally through Steam or GOG. If the patcher reports an unsupported game or incomplete setup, send us its **Details** before continuing.
 
 If you have applied other executable modifications, back them up before testing. If the patcher reports an unsupported game, you can restore clean game files with your store's verify or repair option. [More testing guidance](https://github.com/MitCode85/XXL2-Enhanced/blob/main/TESTING.md).
 
@@ -62,7 +62,7 @@ Mouse sensitivity, wheel zoom and horizontal inversion can be changed in the pat
 
 ## Feedback
 
-Steam testers: please share your gameplay impressions and successful tests in the [Steam community discussion](https://steamcommunity.com/app/887060/discussions/0/573809425300674024/). Detailed bug reports are welcome through [GitHub Issues](https://github.com/MitCode85/XXL2-Enhanced/issues/new).
+Steam players: please share your gameplay impressions and successful tests in the [Steam community discussion](https://steamcommunity.com/app/887060/discussions/0/573809425300674024/). Detailed bug reports are welcome through [GitHub Issues](https://github.com/MitCode85/XXL2-Enhanced/issues/new).
 
 You do not need to complete the game or run benchmarks. The [testing guide](TESTING.md) explains what to try and how to give feedback.
 

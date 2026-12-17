@@ -1,10 +1,10 @@
 # XXL 2 Enhanced — source and build instructions
 
-This folder contains the complete Go implementation and test source used to build the v0.1.16-beta tester preview. The production code and tests are unchanged from the development source archive. The utility uses Go's standard library only; it runs offline on Windows, and no game executables or assets are included.
+This folder contains the complete Go implementation and test source used to build the v0.1.16-beta release. The production code and tests are unchanged from the development source archive. The utility uses Go's standard library only; it runs offline on Windows, and no game executables or assets are included.
 
 ## Build
 
-Install [Go 1.23.2](https://go.dev/dl/) to use the same compiler version as the distributed preview. In PowerShell, from this folder:
+Install [Go 1.23.2](https://go.dev/dl/) to use the same compiler version as the distributed beta. In PowerShell, from this folder:
 
 ```powershell
 .\build.ps1
@@ -16,7 +16,7 @@ This produces `XXL2Enhanced.exe` and prints its SHA-256. The equivalent build on
 CGO_ENABLED=0 GOOS=windows GOARCH=amd64 GOAMD64=v1 go build -trimpath -buildvcs=false -ldflags '-H=windowsgui -s -w -buildid=' -o XXL2Enhanced.exe .
 ```
 
-Published preview executable SHA-256:
+Published beta executable SHA-256:
 
 ```text
 f2bfd81c9b0874a373d7223a411313163b5927089af450e15168183791c2688f
@@ -35,7 +35,7 @@ go vet ./...
 
 Most tests use synthetic data generated in Go; native Windows tests also run on Windows. Tests requiring a private game fixture skip when their corresponding environment variables are unset. The original fixture set is not distributed. Use a legitimate local game installation for any optional fixture work and do not share game executables or saved games.
 
-Earlier camera fixes were gameplay-tested on GOG; automated checks covered both editions during development. The full suite was not repeated for the distributed preview, and hands-on Steam testing is still needed.
+Earlier camera fixes were gameplay-tested on GOG; automated checks covered both editions during development. The full suite was not repeated for the distributed beta, and hands-on Steam testing is still needed.
 
 ## Credits and licence
 
