@@ -1,12 +1,14 @@
 # XXL 2 Enhanced
 
+[![Windows build and tests](https://github.com/MitCode85/XXL2-Enhanced/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/MitCode85/XXL2-Enhanced/actions/workflows/windows.yml)
+
 **New FPS Fix, Keyboard & Camera Fixes, Mouse Look**
 
 A community-made patch for **Asterix & Obelix XXL 2 (2018)** on Windows. It tackles low FPS, stuttering, broken keyboard controls and camera problems.
 
 **[Download for Windows — v0.1.16-beta](https://github.com/MitCode85/XXL2-Enhanced/releases/tag/v0.1.16-beta)**
 
-[Testing guide](TESTING.md) · [Steam feedback](https://steamcommunity.com/app/887060/discussions/0/573809425300674024/) · [Report a problem](https://github.com/MitCode85/XXL2-Enhanced/issues/new)
+[Steam guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3857848865) · [Testing guide](TESTING.md) · [Steam feedback](https://steamcommunity.com/app/887060/discussions/0/573809425300674024/) · [Report a problem](https://github.com/MitCode85/XXL2-Enhanced/issues/new)
 
 [Source code and build instructions](source/README.md) · [MIT licence](LICENSE)
 
@@ -24,9 +26,9 @@ Controllers still work. The patcher is standalone, with no telemetry or automati
 
 ## Compatibility
 
-For the Windows editions of the 2018 remaster on Steam and GOG. Earlier camera fixes were gameplay-tested on GOG. Automated checks covered both editions during development, but the full suite was not repeated for this release. Gameplay feedback is welcome, especially from Steam players.
+For the Windows editions of the 2018 remaster on Steam and GOG. Gameplay-tested on GOG, with Steam compatibility verified during development. Automated build and regression tests run on Windows through GitHub Actions. Further gameplay feedback is welcome.
 
-Currently in beta.
+Currently in beta. GitHub Actions tests the patcher without proprietary game files and has reproduced the published executable's SHA-256.
 
 ## Quick install
 

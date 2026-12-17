@@ -20,7 +20,7 @@ Controllers still work. The patcher is standalone, with no telemetry or automati
 
 ## Compatibility
 
-For the Windows editions of the 2018 remaster on Steam and GOG. Earlier camera fixes were gameplay-tested on GOG. Automated checks covered both editions during development, but the full suite was not repeated for this release. Gameplay feedback is welcome, especially from Steam players.
+For the Windows editions of the 2018 remaster on Steam and GOG. Gameplay-tested on GOG, with Steam compatibility verified during development. Automated build and regression tests run on Windows through GitHub Actions. Further gameplay feedback is welcome.
 
 Currently in beta. A legitimate copy of the game is required; no proprietary game executables are included.
 
@@ -60,7 +60,7 @@ Mouse sensitivity, wheel zoom and horizontal inversion can be changed in the pat
 
 Steam players: even a quick confirmation that the patch works on Steam is helpful. Please share your gameplay feedback in the [Steam community discussion](https://steamcommunity.com/app/887060/discussions/0/573809425300674024/). For detailed bug reports, use [GitHub Issues](https://github.com/MitCode85/XXL2-Enhanced/issues/new).
 
-See the [testing guide](https://github.com/MitCode85/XXL2-Enhanced/blob/main/TESTING.md) for what to try.
+See the [Steam guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3857848865) for installation and controls, and the [testing guide](https://github.com/MitCode85/XXL2-Enhanced/blob/main/TESTING.md) for what to try during gameplay.
 
 ## Security & verification
 

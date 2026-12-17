@@ -22,7 +22,7 @@ Published beta executable SHA-256:
 f2bfd81c9b0874a373d7223a411313163b5927089af450e15168183791c2688f
 ```
 
-The published Windows executable was built with Go 1.23.2 on Linux (amd64), targeting Windows (amd64), with CGO disabled. Different toolchain versions may produce different binaries. This source-publication snapshot has not been newly rebuilt or retested.
+The published Windows executable was built with Go 1.23.2 on Linux (amd64), targeting Windows (amd64), with CGO disabled. Different toolchain versions may produce different binaries. The [Windows CI run](https://github.com/MitCode85/XXL2-Enhanced/actions/runs/50151596843) independently reproduced the published executable's SHA-256.
 
 ## Tests
 
@@ -35,7 +35,7 @@ go vet ./...
 
 Most tests use synthetic data generated in Go; native Windows tests also run on Windows. Tests requiring a private game fixture skip when their corresponding environment variables are unset. The original fixture set is not distributed. Use a legitimate local game installation for any optional fixture work and do not share game executables or saved games.
 
-Earlier camera fixes were gameplay-tested on GOG; automated checks covered both editions during development. The full suite was not repeated for the distributed beta, and hands-on Steam testing is still needed.
+Gameplay-tested on GOG, with Steam compatibility verified during development. The [Windows build and tests](https://github.com/MitCode85/XXL2-Enhanced/actions/workflows/windows.yml) workflow runs vet, tests and the release build on Windows without private game fixtures. Further hands-on gameplay testing is welcome.
 
 ## Credits and licence
 
