@@ -8,6 +8,16 @@ XXL 2 Enhanced is an unofficial patch for Asterix & Obelix XXL 2 (2018) that add
 
 **Already tried the old FPS hex edit?** No need to undo it. XXL 2 Enhanced automatically recognises and replaces the known 2020 workaround with a new engine timing fix that retains multithreading, alongside the gameplay update, camera and input fixes. Removing XXL 2 Enhanced restores the pre-patch game executable, including the old workaround if it was already present.
 
+## Changes
+
+- **Better performance:** higher FPS, less stuttering and smoother movement.
+- **Fixed keyboard controls:** corrects input bugs affecting jumping, grabbing and combinations of actions.
+- **Modern controls:** WASD (QWERTY) or ZQSD (AZERTY), mouse-look and mouse-wheel zoom, with configurable bindings and sensitivity.
+- **Improved camera:** keeps the character visible where possible, handles walls and narrow spaces more smoothly, and restores zoom after obstacles.
+- **Easy installation and removal:** checks game compatibility, automatically backs up the game executable and can undo the changes.
+
+Controllers still work. The patcher is standalone, with no telemetry or automatic updater.
+
 ## New in v0.2.0-beta
 
 - **Fewer camera jumps:** where the level has no floor under the camera and the view is clear, the camera keeps its place instead of jumping and going rigid; most noticeable along walls and around large objects.
@@ -15,16 +25,6 @@ XXL 2 Enhanced is an unofficial patch for Asterix & Obelix XXL 2 (2018) that add
 - **Mouse in boss fights:** where the right stick can free the camera from the boss, the mouse now can too. Fights that lock the camera for both are unchanged.
 - **Floor seams:** fixes rare spots where a hero could stick or slow to a crawl on an invisible seam in the floor.
 - **Updating from v0.1.16-beta:** close the game, run the new patcher and click **Apply changes**. Only the new corrections are added; key bindings and mouse settings are kept.
-
-## Changes
-
-- **Better performance:** higher FPS, less stuttering and smoother movement.
-- **Fixed keyboard controls:** corrects input bugs affecting jumping, grabbing and combinations of actions.
-- **Modern controls:** WASD (QWERTY) or ZQSD (AZERTY), mouse-look and mouse-wheel zoom, with configurable bindings and sensitivity. New in v0.2.0: in boss fights where the right stick can free the camera from the boss, the mouse now can too.
-- **Improved camera:** keeps the character visible where possible, handles walls and narrow spaces more smoothly, and restores zoom after obstacles. New in v0.2.0: fewer sudden camera jumps along walls, around large objects and on slopes under overhangs.
-- **Easy installation and removal:** checks game compatibility, automatically backs up the game executable and can undo the changes.
-
-Controllers still work. The patcher is standalone, with no telemetry or automatic updater.
 
 ## Compatibility
 
