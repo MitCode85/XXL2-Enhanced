@@ -483,12 +483,11 @@ func adopt(dir string, st *installState, made *[]string) error {
 	if s := st.settings; s != nil && s.Backup != "" && st.settingsDir != dir {
 		if kept := s.kept(st.settingsDir); kept != nil {
 			tag := strings.TrimSuffix(strings.TrimPrefix(s.Backup, settingsFile+".xxl2fix-"), ".bak")
-			_, missing := os.Lstat(filepath.Join(dir, settingsFile+".xxl2fix-"+tag+".bak"))
-			name, e := backupSettings(dir, tag, kept)
+			name, created, e := backupSettings(dir, tag, kept)
 			if e != nil {
 				return fmt.Errorf("the earlier copy of the settings file could not be brought into the %s folder (%w), so nothing was changed", backupFolder, e)
 			}
-			if os.IsNotExist(missing) {
+			if created { // under whichever name it went in
 				*made = append(*made, filepath.Join(dir, name))
 			}
 			copied := *s

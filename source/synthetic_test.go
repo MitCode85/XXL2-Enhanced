@@ -84,21 +84,50 @@ const (
 	mCamManager = mPad2 + 0x90 // the camera manager's update
 	mCamCollide = mPad2 + 0xc0 // the collision routine the second of those calls
 	mCamClass   = mPad2 + 0xe0 // the code that names the camera class's table
+	// and for the boss camera's release: the camera sector routine, the routine
+	// it calls for the stick's reading, the blend routine the manager calls,
+	// the code that names the boss camera class's table, and that class's update
+	mBossSector  = mPad2 + 0x120
+	mBossReading = mPad2 + 0x150
+	mBossBlend   = mPad2 + 0x190
+	mBossMake    = mPad2 + 0x1d0
+	mBossUpdate  = mPad2 + 0x1e0
+	// and for the ramp ceiling code: the routine that keeps the camera clear of
+	// what is around it, which the manager calls, and the one it calls to look
+	// for what is overhead
+	mRamp      = mPad2 + 0x200
+	mRampProbe = mPad2 + 0x240
+	// and for the floor gap code and the floor seam code. The first stands in
+	// the clearance routine, further on than the stand-in above reaches: what
+	// follows the probe here is the rest of a longer stand-in for the same
+	// routine, with the test of what the floor query found, the jump to the
+	// fallback, a call of the ray routine, the fallback and the way out that
+	// keeps the place. The tests of those two parts take the routine to be
+	// that long; every other test takes it to end before the probe, as before.
+	// The second needs the routine that takes a step on the floor and the
+	// validation it calls twice, which calls the floor query: the same
+	// routine as the probe above, as in the game.
+	mFloorTail = mRamp + 0x80
+	mRay       = mPad2 + 0x2c0
+	mCheck     = mPad2 + 0x300
+	mStep      = mPad2 + 0x330
 	// read-only data
-	mILT      = mRdata + 0x60  // USER32 lookup table
-	mIAT      = mRdata + 0x80  // USER32 address table: GetAsyncKeyState, GetKeyState, MessageBoxW, then the four the pump calls
-	mKILT     = mRdata + 0x140 // KERNEL32 lookup table
-	mKIAT     = mRdata + 0x160 // KERNEL32 address table: ExitProcess, GetModuleHandleA, GetProcAddress, Sleep
-	mWILT     = mRdata + 0x180 // WINMM lookup table
-	mWIAT     = mRdata + 0x190 // WINMM address table: timeGetTime
-	mSignMask = mRdata + 0x200
-	mFull     = mRdata + 0x210
-	mFrame    = mRdata + 0x240 // the limiter's frame time, 0.010 seconds
-	mScale    = mRdata + 0x244 // and its seconds-to-milliseconds factor
-	mPointers = mRdata + 0x300 // two relocated pointers
-	mKeys     = mRdata + 0x340 // default controls, fourteen key ids
-	mKeysFR   = mRdata + 0x380 // the same for French keyboard layouts
-	mCamTable = mRdata + 0x3c0 // the camera class's table of functions
+	mILT       = mRdata + 0x60  // USER32 lookup table
+	mIAT       = mRdata + 0x80  // USER32 address table: GetAsyncKeyState, GetKeyState, MessageBoxW, then the four the pump calls
+	mKILT      = mRdata + 0x140 // KERNEL32 lookup table
+	mKIAT      = mRdata + 0x160 // KERNEL32 address table: ExitProcess, GetModuleHandleA, GetProcAddress, Sleep
+	mWILT      = mRdata + 0x180 // WINMM lookup table
+	mWIAT      = mRdata + 0x190 // WINMM address table: timeGetTime
+	mSignMask  = mRdata + 0x200
+	mFull      = mRdata + 0x210
+	mFrame     = mRdata + 0x240 // the limiter's frame time, 0.010 seconds
+	mScale     = mRdata + 0x244 // and its seconds-to-milliseconds factor
+	mRampGap   = mRdata + 0x2c0 // what the clearance routine takes off the height of what is overhead: 0.01
+	mPointers  = mRdata + 0x300 // two relocated pointers
+	mKeys      = mRdata + 0x340 // default controls, fourteen key ids
+	mKeysFR    = mRdata + 0x380 // the same for French keyboard layouts
+	mCamTable  = mRdata + 0x3c0 // the camera class's table of functions
+	mBossTable = mRdata + 0x3e0 // the boss camera class's: its second entry is the update
 	// writable data
 	mDX        = mData
 	mMenu      = mData + 0x10
@@ -106,9 +135,9 @@ const (
 	mWheelDown = mData + 0x2c // key-state records are twelve bytes apart
 	mMode      = mData + 0x41 // the pump's mode byte
 	mApp       = mData + 0x50 // where the game keeps its application object
-	mFileSize  = 0x2200
-	mRelocSize = 76 // bytes of relocation table
-	mFixups    = 26 // HIGHLOW entries in it
+	mFileSize  = 0x2400
+	mRelocSize = 88 // bytes of relocation table
+	mFixups    = 31 // HIGHLOW entries in it
 )
 
 var mockSections = []struct {
@@ -122,8 +151,8 @@ var mockSections = []struct {
 	{".empty", 0x1000, mEmpty, 0, 0, 0xc0000080},
 	{".rsrc", 0x200, mRsrc, 0x200, 0x1a00, 0x40000040},
 	{".pad1", 0x200, mPad1, 0x200, 0x1c00, 0x40000040},
-	{".pad2", 0x200, mPad2, 0x200, 0x1e00, 0x60000020},
-	{".reloc", mRelocSize, mReloc, 0x200, 0x2000, 0x42000040},
+	{".pad2", 0x400, mPad2, 0x400, 0x1e00, 0x60000020},
+	{".reloc", mRelocSize, mReloc, 0x200, 0x2200, 0x42000040},
 }
 
 // mockOff maps an RVA of the synthetic image to its file offset.
@@ -441,8 +470,31 @@ func (m mock) build() []byte {
 		{mCamUpdate, "55 8B EC 83 EC 38 53 56 57 8B F9 90 90 90 90 90" + "FF B7 88 00 00 00 90 90" + "85 C0 0F B6 DB 90 90 90" + "F3 0F 10 8F A0 00 00 00" + "5F 5E 5B 8B E5 5D C3 CC"},
 		{mCamPlace, "55 8B EC 81 EC 8C 01 00 00 8B D1 A1 00 00 00 00" + "E8 00 00 00 00" + "83 F8 03 0F 87 0A 00 00 00" + "90 90 90 90 90 90 90 90 90 90" + "5E 8B E5 5D C2 04 00 CC"},
 		{mCamFocus, "55 8B EC 83 EC 68 56 8B F1 90 90 90 90 90 90 90" + "A8 01 75 18 F3 0F 10 86 EC 03 00 00" + "90 90 90 90" + "8B 45 FC F3 0F 10 45 A0" + "90 90 90 90" + "5E 5D C3 CC"},
-		{mCamManager, "55 8B EC 83 EC 60 53 8B D9 90 90 90 90 90 90 90" + "83 BB 24 03 00 00 00 90" + "8B 8B 28 03 00 00 90 90" + "8B 8B 28 03 00 00 90 90" + "5B 8B E5 5D C3 CC CC CC"},
+		{mCamManager, "55 8B EC 83 EC 60 53 8B D9 90 E8 00 00 00 00 90" + "83 BB 24 03 00 00 00 90" + "8B 8B 28 03 00 00 90 90" + "8B 8B 28 03 00 00 90 90" + "E8 00 00 00 00 5B 5D C3"},
 		{mCamCollide, "55 8B EC 81 EC B8 00 00 00 33 C0 8B E5 5D C2 14 00 CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC"},
+		// The camera sector routine: the game's state, the call for the stick's
+		// reading, the two instructions the boss camera's release displaces.
+		{mBossSector, "53 8B DC 83 EC 08 83 E4 F8 A1 00 00 00 00 90 90" + "E8 00 00 00 00" + "0F 57 C9 F3 0F 10 00" + "0F 2E C8 90" + "8B E3 5B C2 04 00 CC CC CC CC CC CC CC CC CC CC"},
+		{mBossReading, "55 8B EC 8B 45 08 8B 51 28 8B 49 2C 89 10 89 48 04 5D C2 04 00" + strings.Repeat(" CC", 0x40-21)},
+		{mBossBlend, "55 8B EC 81 EC 94 00 00 00 53 56 8B F1 32 C0 5E 5B 8B E5 5D C3" + strings.Repeat(" CC", 0x40-21)},
+		{mBossMake, "51 6A 4C 8B D0 C7 02 00 00 00 00 8B C2 C3 CC CC"},
+		{mBossUpdate, "55 8B EC 51 56 57 8B F9 83 7F 44 00 5F 5E 8B E5 5D C3 CC CC CC CC CC CC CC CC CC CC CC CC CC CC"},
+		// The clearance routine: the game's state, the call that looks for what
+		// is overhead, the limit with 0.01 taken off, the jump the ramp ceiling
+		// code is reached from, the path that keeps the height that came in, and
+		// the way out both lead to.
+		{mRamp, "55 8B EC 81 EC A0 00 00 00 57 8B F9 56 8B 35 00 00 00 00" + "E8 00 00 00 00" + "F3 0F 10 4D F0 F3 0F 5C 0D 00 00 00 00" + "E9 05 00 00 00" + "F3 0F 10 4D E4" + "8B 45 08 5E F3 0F 11 48 04 5F 8B E5 5D C2 14 00 CC"},
+		{mRampProbe, "55 8B EC 8B 55 0C 53 8B 5D 10 33 C0 5B 5D C2 10 00" + strings.Repeat(" CC", 0x40-17)},
+		// The rest of the longer clearance routine: was anything found (7
+		// bytes), the jump to the fallback at +A0h, the call of the ray, the
+		// fallback, and at +B0h the way out that keeps the place.
+		{mFloorTail, "83 BF 10 05 00 00 04" + "0F 84 13 00 00 00" + "E8 00 00 00 00" + strings.Repeat(" CC", 14) +
+			"8B 87 28 03 00 00 8B 40 0C C3" + strings.Repeat(" CC", 6) + "F3 0F 10 4D E4 F3 0F 10 45 FC C3" + strings.Repeat(" CC", 5)},
+		{mRay, "55 8B EC 83 EC 1C 32 C0 89 4D F0 8B 45 0C 8B E5 5D C2 14 00" + strings.Repeat(" CC", 0x40-20)},
+		// The validation of a step, which calls the floor query, and the
+		// routine that takes a step, which calls the validation twice.
+		{mCheck, "55 8B EC 56 8B 75 0C 57 8B F9 6A 01 56" + "E8 00 00 00 00" + "83 BF 78 03 00 00 04 0F 95 C0 5F 5E 5D C2 10 00" + strings.Repeat(" CC", 0x30-34)},
+		{mStep, "55 8B EC 51 53 56 8B F1 8D 9E 64 03 00 00 6A 00" + "E8 00 00 00 00" + "84 C0 75 07 6A 01" + "E8 00 00 00 00" + "5E 5B 8B E5 5D C2 0C 00" + strings.Repeat(" CC", 0x30-40)},
 	} {
 		code(routine.at, hexbytes(strings.ReplaceAll(routine.body, " ", "")))
 	}
@@ -451,11 +503,26 @@ func (m mock) build() []byte {
 	sig(mCamClass, gameCamera.sigTable)
 	put(mCamClass+gameCamera.offTable, mBase+mCamTable)
 	put(mCamTable, mBase+mCamClass) // a table of functions holds addresses of code
+	call(mCamManager+0x0a, mBossBlend)
+	put(mBossSector+0x0a, mBase+mMenu)
+	call(mBossSector+0x10, mBossReading)
+	put(mBossMake+0x07, mBase+mBossTable)
+	put(mBossTable, mBase+mBossMake)
+	put(mBossTable+4, mBase+mBossUpdate)
+	call(mCamManager+0x28, mRamp)
+	put(mRamp+0x0f, mBase+mMenu)
+	call(mRamp+0x13, mRampProbe)
+	put(mRamp+0x21, mBase+mRampGap)
+	call(mFloorTail+0x0d, mRay)
+	call(mCheck+0x0d, mRampProbe)
+	call(mStep+0x10, mCheck)
+	call(mStep+0x1b, mCheck)
+	put(mRampGap, 0x3c23d70a)
 
 	// Base relocations: one block per page, HIGHLOW entries, padded to four bytes.
 	r := b[mockOff(mReloc):]
 	n := 8 + 2*len(mockTextFixups)
-	if n%4 != 0 || n+24 != mRelocSize {
+	if n%4 != 0 || n+36 != mRelocSize {
 		panic("mock relocation table layout")
 	}
 	le.PutUint32(r[0:], mText)
@@ -464,14 +531,30 @@ func (m mock) build() []byte {
 		le.PutUint16(r[8+2*i:], uint16(0x3000|(at-mText)))
 	}
 	le.PutUint32(r[n:], mRdata)
-	le.PutUint32(r[n+4:], 12)
+	le.PutUint32(r[n+4:], 16)
 	le.PutUint16(r[n+8:], 0x3000|(mPointers-mRdata))
 	le.PutUint16(r[n+10:], 0x3000|(mPointers+4-mRdata))
-	le.PutUint32(r[n+12:], mPad2)
-	le.PutUint32(r[n+16:], 12)
-	le.PutUint16(r[n+20:], uint16(0x3000|(mCamPlace+0x0c-mPad2)))
-	le.PutUint16(r[n+22:], uint16(0x3000|(mCamClass+gameCamera.offTable-mPad2)))
+	le.PutUint16(r[n+12:], 0x3000|(mBossTable+4-mRdata))
+	// one entry of padding, of the kind that fixes nothing up
+	le.PutUint32(r[n+16:], mPad2)
+	le.PutUint32(r[n+20:], uint32(8+2*len(mockPad2Fixups)))
+	for i, at := range mockPad2Fixups {
+		le.PutUint16(r[n+24+2*i:], uint16(0x3000|(at-mPad2)))
+	}
 	return b
+}
+
+// Addresses in the second code section that carry a relocation, in table order.
+var mockPad2Fixups = []int{mCamPlace + 0x0c, mCamClass + gameCamera.offTable, mBossSector + 0x0a, mBossMake + 0x07, mRamp + 0x0f, mRamp + 0x21}
+
+// mockPad2Reloc is the file offset of the table entry for one of those.
+func mockPad2Reloc(rva int) int {
+	for i, at := range mockPad2Fixups {
+		if at == rva {
+			return mockOff(mReloc) + mRelocSize - 2*len(mockPad2Fixups) + 2*i
+		}
+	}
+	panic(fmt.Sprintf("no mock relocation at %#x", rva))
 }
 
 // The game's default key ids as shipped, restated here on purpose.
@@ -755,7 +838,7 @@ func TestDiagnosticsText(t *testing.T) {
 	b := mock{dupPoll: true}.build()
 	a := mustAnalyze(t, b)
 	d := diagnostics(b, releaseFixes(b, a), nil, Options{}, false, nil)
-	for _, want := range []string{version, digest(b), "8704 bytes", "5C0FFEE5", "Keyboard input fix: Unsupported", "Expected one known polling loop; found 2.", "Not selected", "Build: a build this patcher has not seen", "Modern controls: Unsupported",
+	for _, want := range []string{version, digest(b), fmt.Sprintf("%d bytes", mFileSize), "5C0FFEE5", "Keyboard input fix: Unsupported", "Expected one known polling loop; found 2.", "Not selected", "Build: a build this patcher has not seen", "Modern controls: Unsupported",
 		"Minimum picture ratio: Current: 16:9", "value at file offset 0x546."} {
 		if !strings.Contains(d, want) {
 			t.Fatalf("missing %q in:\n%s", want, d)
@@ -852,9 +935,33 @@ func fuzzSeeds() [][]byte {
 			out = append(out, nat)
 			if both, e := withTimer(nat); e == nil {
 				out = append(out, both)
-				// ... and with the camera code beside both.
+				// ... and with the camera code beside both: whole; where the
+				// image has the floor routines, without the floor seam code,
+				// without the floor gap code, and without both, as the second
+				// test build called 0.1.17 left it; as the first left it,
+				// without the ramp ceiling code; and as version 0.1.16 did,
+				// without the boss camera's release either.
 				if all, e := withCamera(both); e == nil {
 					out = append(out, all)
+					if ad, e := inspect(all); e == nil && ad.w.Boss && ad.w.Ramp {
+						w := ad.w
+						if w.Gap && w.Seam {
+							for _, less := range [][2]bool{{true, false}, {false, true}, {false, false}} {
+								w.Gap, w.Seam = less[0], less[1]
+								if earlier, e := addSections(ad.without(all), w); e == nil {
+									out = append(out, earlier)
+								}
+							}
+						}
+						w.Ramp = false
+						if earlier, e := addSections(ad.without(all), w); e == nil {
+							out = append(out, earlier)
+						}
+						w.Boss = false
+						if earlier, e := addSections(ad.without(all), w); e == nil {
+							out = append(out, earlier)
+						}
+					}
 				}
 			}
 		}
@@ -882,9 +989,10 @@ func fuzzSeeds() [][]byte {
 // Run with: go test -run '^$' -fuzz FuzzAnalyze -fuzzminimizetime 100x
 // Without -fuzz the seeds below still run as ordinary test cases.
 func FuzzAnalyze(f *testing.F) {
-	// Let the synthetic seeds count as the game, so that mutations of them reach
-	// the installer and the removal code and not only the refusals.
-	asGame(f)
+	// Let the synthetic seeds count as the game, floor routines included, so
+	// that mutations of them reach the installer and the removal code of every
+	// part and not only the refusals.
+	asGameWithFloor(f)
 	for _, b := range fuzzSeeds() {
 		f.Add(b, true, true, true, true, float32(43)/18, float32(0.08), float32(120), true)
 		f.Add(b, false, true, true, true, float32(0), float32(0), float32(0), false)
@@ -960,8 +1068,36 @@ func FuzzAnalyze(f *testing.F) {
 			if want := adIn.w.Camera || fs[rowCamera].Status == ready && o.Camera; adOut.w.Camera != want {
 				t.Fatalf("camera code in the sections: %v, expected %v", adOut.w.Camera, want)
 			}
-			if adOut.layout == 1 && adIn.layout != 1 || adIn.w.Timer && !adOut.w.Timer || adIn.w.Mouse && !adOut.w.Mouse || adIn.w.Camera && !adOut.w.Camera {
+			if adOut.layout == 1 && adIn.layout != 1 || adIn.w.Timer && !adOut.w.Timer || adIn.w.Mouse && !adOut.w.Mouse || adIn.w.Camera && !adOut.w.Camera || adIn.w.Boss && !adOut.w.Boss || adIn.w.Ramp && !adOut.w.Ramp ||
+				adIn.w.Gap && !adOut.w.Gap || adIn.w.Seam && !adOut.w.Seam {
 				t.Fatalf("the sections lost something, or went back to the earlier layout: %+v, were %+v", adOut.w, adIn.w)
+			}
+			// The boss camera's release: never without the camera code and the
+			// mouse code; and where the camera fix was asked for and both are
+			// there, in whenever this executable takes it.
+			if adOut.w.Boss && !(adOut.w.Camera && adOut.w.Mouse) {
+				t.Fatalf("the boss camera's release without what it needs: %+v", adOut.w)
+			}
+			if o.Camera && adOut.w.Camera && adOut.w.Mouse && !adOut.w.Boss && bossFits(adOut.without(out)) == nil {
+				t.Fatalf("the camera fix was asked for and its fourth part fits but is not there: %+v", adOut.w)
+			}
+			// The ramp ceiling code: never without the camera code; there
+			// whenever the camera fix was asked for and this executable takes it.
+			if adOut.w.Ramp && !adOut.w.Camera {
+				t.Fatalf("the ramp ceiling code without the camera code: %+v", adOut.w)
+			}
+			if o.Camera && adOut.w.Camera && !adOut.w.Ramp && rampFits(adOut.without(out)) == nil {
+				t.Fatalf("the camera fix was asked for and its fifth part fits but is not there: %+v", adOut.w)
+			}
+			// The floor gap code and the floor seam code: the same.
+			if (adOut.w.Gap || adOut.w.Seam) && !adOut.w.Camera {
+				t.Fatalf("floor code without the camera code: %+v", adOut.w)
+			}
+			if o.Camera && adOut.w.Camera && !adOut.w.Gap && gapFits(adOut.without(out)) == nil {
+				t.Fatalf("the camera fix was asked for and its sixth part fits but is not there: %+v", adOut.w)
+			}
+			if o.Camera && adOut.w.Camera && !adOut.w.Seam && seamFits(adOut.without(out)) == nil {
+				t.Fatalf("the camera fix was asked for and the floor seam code fits but is not there: %+v", adOut.w)
 			}
 		}
 		now, e := analyze(out)

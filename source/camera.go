@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"fmt"
+	"strings"
 )
 
 // The camera fix.
@@ -239,6 +240,10 @@ const (
 	hookSteep, offSteepJne = 4, 3 // an 8-bit one, at the end of four bytes
 )
 
+// hookScript is the first of the three hooks in the camera manager's update;
+// from where it is, the routine's beginning is known (see bossUndo).
+const hookScript = 6
+
 // cameraPlan is what the code relies on in the game, beyond what its detours
 // displace: how each of the four routines begins, how long it is, and the
 // SHA-256 of all of it with relocated operands zeroed and their positions
@@ -303,6 +308,7 @@ type cameraLayout struct {
 	collide uint32    // the collision routine
 	table   uint32    // the camera class's table of functions
 	root    uint32    // the game's state, which holds the camera manager
+	manager uint32    // the camera manager's update, the last of the four routines
 }
 
 // resolveCamera finds all of that in an image that does not carry the camera
@@ -333,6 +339,7 @@ func resolveCamera(p *peImage) (cameraLayout, error) {
 		}
 	}
 	c.skip = fn[fnFocus] + uint32(k.skip)
+	c.manager = fn[fnManager]
 	// The owner check finds the camera manager as the placement routine does:
 	// through the game's state, whose address that routine names.
 	c.root = r.address("game state in camera placement", fn[fnPlace]+uint32(k.root), true)
@@ -419,9 +426,105 @@ func cameraDisplaced(piece []byte, at uint32) (sites [9]uint32, old [9][]byte, e
 	return sites, old, nil
 }
 
+// How the parts that an executable may lack are named where the row says what
+// is there, what is added and what is left out. The last is not about the
+// camera: it is the heroes' movement over seams in the floor, which is
+// installed and taken out with the camera fix and goes by its row.
+const (
+	bossPart = "the boss camera's release for the mouse"
+	rampPart = "the ramp ceiling correction"
+	gapPart  = "the floor gap correction"
+	seamPart = "the floor seam correction"
+)
+
+// cameraParts reports, for an image that carries none of the added sections,
+// why each of those parts cannot go into it; nil for one that can.
+func cameraParts(core []byte) (noBoss, noRamp, noGap, noSeam error) {
+	p, e := parsePE(core)
+	if e != nil {
+		return e, e, e, e
+	}
+	c, e := resolveCamera(p)
+	if e != nil {
+		return e, e, e, e
+	}
+	_, noBoss = resolveBoss(p, c)
+	_, noRamp = resolveRamp(p, c)
+	_, noGap = resolveGap(p, c)
+	_, noSeam = resolveSeam(p)
+	return noBoss, noRamp, noGap, noSeam
+}
+
+// listed joins the names of parts as a sentence lists them.
+func listed(parts []string) string {
+	if len(parts) < 3 {
+		return strings.Join(parts, " and ")
+	}
+	return strings.Join(parts[:len(parts)-1], ", ") + " and " + parts[len(parts)-1]
+}
+
+// cameraHolds says what of the camera fix the sections hold. These texts are
+// kept to the length the one for version 0.1.16 had: Details is a message
+// box, and it is as tall as some screens already.
+func cameraHolds(ad added) string {
+	state := cameraStateSize
+	if ad.w.Boss {
+		state += bossStateSize
+	}
+	what, places := "The camera code is in %s (0x%X of 0x%X bytes in use) and is reached from nine places in the game's camera routines; its state is 0x%X bytes of %s.", ""
+	switch {
+	case ad.w.Boss && ad.w.Ramp:
+		what, places = "The camera code with its boss and ramp parts is in %s (0x%X of 0x%X bytes in use), reached from %s places; its state is 0x%X bytes of %s.", "twelve"
+	case ad.w.Boss:
+		what, places = "The camera code and boss camera release are in %s (0x%X of 0x%X bytes in use), reached from %s places; their state is 0x%X bytes of %s.", "eleven"
+	case ad.w.Ramp:
+		what, places = "The camera code and ramp ceiling correction are in %s (0x%X of 0x%X bytes in use), reached from %s places; its state is 0x%X bytes of %s.", "ten"
+	}
+	// With the floor gap code or the floor seam code in, the sentence is put
+	// together, in fewer words so that it is no longer than the others. The
+	// floor seam code is not a part of the camera code and is named beside it.
+	if ad.w.Gap || ad.w.Seam {
+		var parts []string
+		n := 9
+		if ad.w.Boss {
+			parts, n = append(parts, "boss"), n+2
+		}
+		if ad.w.Ramp {
+			parts, n = append(parts, "ramp"), n+1
+		}
+		if ad.w.Gap {
+			parts, n = append(parts, "gap"), n+1
+		}
+		items := []string{"The camera code"}
+		switch len(parts) {
+		case 1:
+			items = append(items, "its "+parts[0]+" part")
+		case 2:
+			items = append(items, "its "+parts[0]+" and "+parts[1]+" parts")
+		case 3:
+			items = append(items, "its three parts")
+		}
+		if ad.w.Seam {
+			items, n = append(items, "the floor seam code"), n+1
+		}
+		return fmt.Sprintf("%s are in %s (0x%X of 0x%X bytes in use), reached from %d places; state: 0x%X bytes of %s.",
+			listed(items), codeSection, ad.used, codeRoom(ad.w), n, state, dataSection)
+	}
+	if places == "" {
+		return fmt.Sprintf(what, codeSection, ad.used, codeRoom(ad.w), state, dataSection)
+	}
+	return fmt.Sprintf(what, codeSection, ad.used, codeRoom(ad.w), places, state, dataSection)
+}
+
 // cameraStatus reports the row for the camera fix. Like the row for the mouse
 // code it depends only on the image: ready means that the code was put in
 // here and taken out again, not only that the signatures match.
+//
+// The fix has two parts that an executable may lack the places for, each on
+// its own. Installed without one that this executable takes, the row reads as
+// an update, and Apply adds what is missing in one go; installed without one
+// that it does not take, the row reads installed and Details says which part
+// is not there and why. It never reads as whole when it is not.
 func cameraStatus(b []byte) Fix {
 	f := Fix{Name: cameraName, Status: unsupported, Detail: "Not a readable executable."}
 	if _, e := parsePE(b); e != nil {
@@ -432,18 +535,75 @@ func cameraStatus(b []byte) Fix {
 		f.Detail = "Code of XXL 2 Enhanced is in this executable but is not what any version writes (" + e.Error() + "), so nothing is added to it."
 		return f
 	}
+	core := ad.without(b)
+	noBoss, noRamp, noGap, noSeam := cameraParts(core)
 	if ad.w.Camera {
 		f.Status = applied
-		f.Detail = fmt.Sprintf("The camera code is in %s (0x%X of 0x%X bytes in use) and is reached from nine places in the game's camera routines; its state is 0x%X bytes of %s.", codeSection, ad.used, codeRoom, cameraStateSize, dataSection)
+		f.Detail = cameraHolds(ad)
+		// What Apply would write, and whether this executable takes it.
+		w := ad.w.whole(noBoss, noRamp, noGap, noSeam)
+		var adds []string
+		if w.Boss && !ad.w.Boss {
+			adds = append(adds, bossPart)
+		}
+		if w.Ramp && !ad.w.Ramp {
+			adds = append(adds, rampPart)
+		}
+		if w.Gap && !ad.w.Gap {
+			adds = append(adds, gapPart)
+		}
+		if w.Seam && !ad.w.Seam {
+			adds = append(adds, seamPart)
+		}
+		if len(adds) > 0 {
+			if _, e = addSections(core, w); e != nil {
+				f.Detail += " " + sentence(listed(adds)) + " cannot be added to this executable (" + e.Error() + "); the rest of the camera fix stays as it is."
+				return f
+			}
+			f.Status, f.Sections, f.Update = ready, true, true
+			f.Detail = "The camera fix of an earlier build is installed. This version adds " + listed(adds) + "; what that needs in the game was found by signature and is the code of the known builds."
+		}
+		// What stays out, and why.
+		if !w.Boss {
+			if !w.Mouse {
+				f.Detail += " " + sentence(bossPart) + " goes in with the mouse code."
+			} else {
+				f.Detail += " " + sentence(bossPart) + " cannot be added to this executable (" + noBoss.Error() + "); the rest of the camera fix stays as it is."
+			}
+		}
+		if !w.Ramp {
+			f.Detail += " " + sentence(rampPart) + " cannot be added to this executable (" + noRamp.Error() + "); the rest of the camera fix stays as it is."
+		}
+		if !w.Gap {
+			f.Detail += " " + sentence(gapPart) + " cannot be added to this executable (" + noGap.Error() + "); the rest of the camera fix stays as it is."
+		}
+		if !w.Seam {
+			f.Detail += " " + sentence(seamPart) + " cannot be added to this executable (" + noSeam.Error() + "); the rest of the camera fix stays as it is."
+		}
 		return f
 	}
 	w := ad.w
 	w.Camera = true
-	if _, e = addSections(ad.without(b), w); e != nil {
+	if _, e = addSections(core, w); e != nil {
 		f.Detail = "The camera fix cannot be added to this executable: " + e.Error() + "."
 		return f
 	}
 	f.Status, f.Sections = ready, true
-	f.Detail = "The game's four camera routines, its collision routine and the camera class found by signature, each the code of the known builds; the camera code goes into " + codeSection + "."
+	f.Detail = "The game's camera routines, its collision routine and both camera classes found by signature, each the code of the known builds; the camera code goes into " + codeSection + "."
+	if noBoss != nil {
+		f.Detail = "The game's four camera routines, its collision routine and the camera class found by signature, each the code of the known builds; the camera code goes into " + codeSection + ". " + sentence(bossPart) + " cannot be added to this executable (" + noBoss.Error() + ") and is left out."
+	}
+	if noRamp != nil {
+		f.Detail += " " + sentence(rampPart) + " cannot be added to this executable (" + noRamp.Error() + ") and is left out."
+	}
+	if noGap != nil {
+		f.Detail += " " + sentence(gapPart) + " cannot be added to this executable (" + noGap.Error() + ") and is left out."
+	}
+	if noSeam != nil {
+		f.Detail += " " + sentence(seamPart) + " cannot be added to this executable (" + noSeam.Error() + ") and is left out."
+	}
 	return f
 }
+
+// sentence is a phrase with its first letter made a capital.
+func sentence(s string) string { return strings.ToUpper(s[:1]) + s[1:] }

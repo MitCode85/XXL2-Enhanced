@@ -19,6 +19,9 @@ You do not need to complete the whole game or run benchmarks.
 - Compare FPS and movement smoothness with the original game, if possible in the same location.
 - Try WASD or ZQSD (AZERTY) movement, mouse-look, zoom, jumping, grabbing and combat. Check any custom key bindings and controller input you normally use.
 - Walk around pillars, walls and narrow spaces while moving the mouse in the opposite direction. Try jumping and attacking near obstacles, and zooming in closely on slopes. Check whether the camera stays focused on the character and returns to your chosen zoom after obstacles.
+- New in v0.2.0: run across and along places where the heroes used to stop or crawl on an invisible line in the floor. They should keep moving; real edges, ledges and steps should still stop them exactly as before.
+- New in v0.2.0: walk along walls and around large objects while turning the camera, and up slopes under overhangs. Look for sudden camera jumps, or a camera that stops answering the mouse or stick.
+- New in v0.2.0: in a boss fight that locks the view onto the boss, move the mouse plainly to one side. The camera should come free and turn with the mouse, and go back to the boss by itself when you stop. A small nudge should not free it.
 - Check scripted cameras, cutscenes, character switches and level transitions during normal gameplay.
 - Check menus, pause, Alt+Tab, save/load and restarting the game.
 - If you try removing the patch, let us know whether the game returns to its previous state.
@@ -36,4 +39,4 @@ Even a quick confirmation that the patch works on Steam is helpful. If you encou
 
 Steam players: please share your gameplay feedback, including successful tests, in the [Steam community discussion](https://steamcommunity.com/app/887060/discussions/0/573809425300674024/). For detailed bug reports, use [GitHub Issues](https://github.com/MitCode85/XXL2-Enhanced/issues/new). You can also reply to the maintainer directly. Do not upload proprietary game executables, personal information or complete game files to public issues.
 
-Gameplay-tested on GOG, with Steam compatibility verified during development. The [Windows build and tests](https://github.com/MitCode85/XXL2-Enhanced/actions/workflows/windows.yml) workflow runs automated regression tests without the private game fixtures. Your hands-on gameplay feedback is especially valuable.
+Gameplay-tested on both the GOG and Steam editions. The [Windows build and tests](https://github.com/MitCode85/XXL2-Enhanced/actions/workflows/windows.yml) workflow runs automated regression tests without the private game fixtures. Your hands-on gameplay feedback is especially valuable.

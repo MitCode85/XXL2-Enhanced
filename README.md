@@ -6,7 +6,7 @@
 
 A community-made patch for **Asterix & Obelix XXL 2 (2018)** on Windows. It tackles low FPS, stuttering, broken keyboard controls and camera problems.
 
-**[Download for Windows — v0.1.16-beta](https://github.com/MitCode85/XXL2-Enhanced/releases/tag/v0.1.16-beta)**
+**[Download for Windows — v0.2.0-beta](https://github.com/MitCode85/XXL2-Enhanced/releases/tag/v0.2.0-beta)**
 
 [Steam guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3857848865) · [Testing guide](TESTING.md) · [Steam feedback](https://steamcommunity.com/app/887060/discussions/0/573809425300674024/) · [Report a problem](https://github.com/MitCode85/XXL2-Enhanced/issues/new)
 
@@ -17,22 +17,23 @@ A community-made patch for **Asterix & Obelix XXL 2 (2018)** on Windows. It tack
 ## What it changes
 
 - **Better performance:** higher FPS, less stuttering and smoother movement.
+- **Smoother movement (new in v0.2.0):** the heroes no longer stick or slow to a crawl on invisible seams in the floor.
 - **Fixed keyboard controls:** corrects input bugs affecting jumping, grabbing and combinations of actions.
 - **Modern controls:** WASD (QWERTY) or ZQSD (AZERTY), mouse-look and mouse-wheel zoom, with configurable bindings and sensitivity.
-- **Improved camera:** keeps the character visible where possible, handles walls and narrow spaces more smoothly, and restores zoom after obstacles.
+- **Improved camera:** keeps the character visible where possible, handles walls and narrow spaces more smoothly, and restores zoom after obstacles. New in v0.2.0: fewer sudden camera jumps along walls, around large objects and on slopes under overhangs, and in boss fights that lock the view onto the boss a deliberate sideways movement of the mouse frees the camera.
 - **Easy installation and removal:** checks game compatibility, automatically backs up the game executable and can undo the changes.
 
 Controllers still work. The patcher is standalone, with no telemetry or automatic updater.
 
 ## Compatibility
 
-For the Windows editions of the 2018 remaster on Steam and GOG. Gameplay-tested on GOG, with Steam compatibility verified during development. Automated build and regression tests run on Windows through GitHub Actions. Further gameplay feedback is welcome.
+For the Windows editions of the 2018 remaster on Steam and GOG. Gameplay-tested on both the GOG and Steam editions. Automated build and regression tests run on Windows through GitHub Actions. Further gameplay feedback is welcome.
 
 Currently in beta. GitHub Actions tests the patcher without proprietary game files and has reproduced the published executable's SHA-256.
 
 ## Quick install
 
-1. Download [XXL2-Enhanced-Tester-Preview.zip](https://github.com/MitCode85/XXL2-Enhanced/releases/download/v0.1.16-beta/XXL2-Enhanced-Tester-Preview.zip) from the release's **Assets** section.
+1. Download [XXL2-Enhanced-v0.2.0-beta.zip](https://github.com/MitCode85/XXL2-Enhanced/releases/download/v0.2.0-beta/XXL2-Enhanced-v0.2.0-beta.zip) from the release's **Assets** section.
 2. Close the game. Right-click the ZIP and select **Extract All**, then open the extracted folder.
 3. Run `XXL2Enhanced.exe`. It should find your game; if not, click **Browse** and select `oXXL2Game.exe` in your game folder.
 4. If the essential fixes are available, leave the settings at their defaults for first use and click **Apply changes**. Then launch the game normally through Steam or GOG. If the patcher reports an unsupported game or incomplete setup, send us its **Details** before continuing.
@@ -42,6 +43,8 @@ If you have applied other executable modifications, back them up before testing.
 **Key bindings:** The first installation replaces existing keyboard bindings with the modern defaults and backs up the previous settings. You can rebind controls afterwards in the game. The patcher does not open save-game files.
 
 To undo the patch, close the game, run the patcher and click **Remove XXL 2 Enhanced**. Keep the `XXL2Fix-Backups` folder intact.
+
+**Already installed v0.1.16-beta?** Close the game, run the new patcher and click **Apply changes**. The Camera fix row reads "Update ready"; only the new camera and movement corrections are added, and your key bindings and mouse settings are kept.
 
 If Windows displays a warning, see [Windows security prompts](#windows-security-prompts).
 
@@ -70,14 +73,14 @@ You do not need to complete the game or run benchmarks. The [testing guide](TEST
 
 ## Security & verification
 
-**v0.1.16-beta (Windows patcher)** — [VirusTotal analysis — 0/68 detections](https://www.virustotal.com/gui/file/f2bfd81c9b0874a373d7223a411313163b5927089af450e15168183791c2688f)
+**v0.2.0-beta (Windows patcher)** — [VirusTotal analysis — 0/68 detections](https://www.virustotal.com/gui/file/20596bf1cf7b916ceee953a8483d5a4cf10a1c22b0719fdaa93aba08bb805255)
 
-Reanalysed on 16 December 2026: no detections among 68 reporting antivirus engines.
+Analysed on 18 December 2026: no detections among 68 reporting antivirus engines.
 
 SHA-256 of `XXL2Enhanced.exe`:
 
 ```text
-f2bfd81c9b0874a373d7223a411313163b5927089af450e15168183791c2688f
+20596bf1cf7b916ceee953a8483d5a4cf10a1c22b0719fdaa93aba08bb805255
 ```
 
 ### Windows security prompts
@@ -105,6 +108,7 @@ Compare the result with the SHA-256 above. If you have verified the download and
 
 - **ccollomb** — the [original 2020 low-FPS workaround](https://steamcommunity.com/app/887060/discussions/0/3344417177391769135/), whose investigation helped inform the new engine timing correction.
 - **PCGamingWiki** — [community documentation and aspect-ratio workaround](https://www.pcgamingwiki.com/wiki/Asterix_%26_Obelix_XXL_2).
+- **Leo** — the project's first Steam tester.
 
 ## About this project
 

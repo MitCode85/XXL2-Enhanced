@@ -579,3 +579,36 @@ func TestAboutText(t *testing.T) {
 		}
 	}
 }
+
+// The answer to the question about removal is acted on only if it still fits
+// the installation as it stands once the folder is locked: the same executable
+// going back to the same game as found, removable, and the same question.
+func TestAnswerStillFitsTheInstallation(t *testing.T) {
+	then := installState{hash: "a", base: "b"}
+	if !then.removable() || !stillAsked(then, then, false) {
+		t.Fatal("the same installation")
+	}
+	// The record's settings part may have moved on; the question is the same.
+	later := then
+	later.settings = &SettingsRecord{Installed: modernOther}
+	if !stillAsked(then, later, false) {
+		t.Fatal("a change the question does not mention")
+	}
+	for label, now := range map[string]installState{
+		"another executable":                  {hash: "c", base: "b"},
+		"another game to go back to":          {hash: "a", base: "d"},
+		"nothing to go back to any more":      {hash: "a"},
+		"the game is back as found already":   {hash: "a", base: "b", found: true},
+		"changed by something else meanwhile": {hash: "a", base: "b", outside: true, caution: cautionOutside},
+		"removal half done by another click":  {hash: "a", base: "b", found: true, unfinished: true},
+	} {
+		if stillAsked(then, now, false) {
+			t.Fatalf("%s: the old answer was taken for it", label)
+		}
+	}
+	// With the workaround in the game as found, the question says so; an answer
+	// to it is an answer to that.
+	if !stillAsked(then, then, true) || removalQuestion(then, true) == removalQuestion(then, false) {
+		t.Fatal("the question about a game that had the workaround")
+	}
+}

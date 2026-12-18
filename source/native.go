@@ -632,6 +632,9 @@ func stripEarlier(b []byte) ([]byte, error) {
 		return nil, e
 	}
 	sh := code.hdr
+	if u32(b, o+4) < 0x200 || u32(b, o+8) < 0x200+uint32(rel.size) {
+		return nil, fmt.Errorf("header totals smaller than the added sections") // see strip
+	}
 	copy(out[sh:sh+120], make([]byte, 120))
 	put16(out, o-24+6, uint16(len(p.sections)-3))
 	put32(out, o+4, u32(b, o+4)-0x200)

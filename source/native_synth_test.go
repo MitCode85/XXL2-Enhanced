@@ -18,6 +18,7 @@ package main
 import (
 	"bytes"
 	"encoding/binary"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -54,15 +55,93 @@ func mockRecipe() nativeRecipe {
 // asGame makes the synthetic image count as the game until the test ends.
 func asGame(t testing.TB) {
 	t.Helper()
-	saved, plan := recipe, camera
-	recipe, camera = mockRecipe(), mockCamera()
-	t.Cleanup(func() { recipe, camera = saved, plan })
+	saved, plan, third, fourth := recipe, camera, boss, ramp
+	recipe, camera, boss, ramp = mockRecipe(), mockCamera(), mockBossPlan(), mockRampPlan()
+	t.Cleanup(func() { recipe, camera, boss, ramp = saved, plan, third, fourth })
 }
 
 // What the camera resolver must find in the synthetic image.
 var mockCam = cameraLayout{
 	site: [9]uint32{mCamUpdate + 0x10, mCamUpdate + 0x18, mCamUpdate + 0x20, mCamPlace + 0x15, mCamFocus + 0x10, mCamFocus + 0x20, mCamManager + 0x10, mCamManager + 0x18, mCamManager + 0x20},
-	ja:   mCamPlace + 0x28, jne: mCamFocus + 0x2c, skip: mCamFocus + 0x2c, collide: mCamCollide, table: mCamTable, root: mMenu,
+	ja:   mCamPlace + 0x28, jne: mCamFocus + 0x2c, skip: mCamFocus + 0x2c, collide: mCamCollide, table: mCamTable, root: mMenu, manager: mCamManager,
+}
+
+// And what the resolver of the boss camera's release must find there.
+var mockBoss = bossLayout{site: mBossSector + 0x15, call: mCamManager + 0x0a, blend: mBossBlend, axis: mBossTable}
+
+// And the resolver of the ramp ceiling code.
+var mockRamp = rampLayout{site: mRamp + 0x25, cont: mRamp + 0x2f}
+
+// mockRampPlan is the plan of the synthetic image's stand-ins for what the
+// ramp ceiling code relies on, worked out from the image's description like
+// the others: the routine's bytes with its two relocated operands and the
+// call that leaves it zeroed, the operands' places appended.
+func mockRampPlan() rampPlan {
+	b := mock{}.build()
+	region := func(rva, n int, relocated []int, far ...int) string {
+		c := bytes.Clone(b[mockOff(rva) : mockOff(rva)+n])
+		for _, z := range append(slices.Clone(relocated), far...) {
+			copy(c[z:z+4], make([]byte, 4))
+		}
+		for _, z := range relocated {
+			c = binary.LittleEndian.AppendUint32(c, uint32(z))
+		}
+		return digest(c)
+	}
+	return rampPlan{
+		sig:  "55 8B EC 81 EC A0 00 00 00 57 8B F9 56 8B 35",
+		span: 0x40,
+		far:  []int{0x14},
+		sum:  region(mRamp, 0x40, []int{0x0f, 0x21}, 0x14),
+		site: 0x25,
+		cont: 0x2f,
+		root: 0x0f,
+
+		limit:     0x21,
+		clearance: 0x3c23d70a,
+
+		probe:    []int{0x14},
+		sumProbe: region(mRampProbe, calleeSpan, nil),
+
+		call: 0x28,
+	}
+}
+
+// mockBossPlan is the plan of the synthetic image's stand-ins for what the
+// boss camera's release relies on, worked out from the image's description
+// like mockCamera.
+func mockBossPlan() bossPlan {
+	b := mock{}.build()
+	region := func(rva, n int, relocated []int, far ...int) string {
+		c := bytes.Clone(b[mockOff(rva) : mockOff(rva)+n])
+		for _, z := range append(slices.Clone(relocated), far...) {
+			copy(c[z:z+4], make([]byte, 4))
+		}
+		for _, z := range relocated {
+			c = binary.LittleEndian.AppendUint32(c, uint32(z))
+		}
+		return digest(c)
+	}
+	return bossPlan{
+		sigSector:  "53 8B DC 83 EC 08 83 E4 F8 A1",
+		spanSector: 0x30,
+		farSector:  []int{0x11},
+		sumSector:  region(mBossSector, 0x30, []int{0x0a}, 0x11),
+		site:       0x15,
+		root:       0x0a,
+		reading:    0x11,
+		sumReading: region(mBossReading, calleeSpan, nil),
+
+		call:     0x0a,
+		sumBlend: region(mBossBlend, calleeSpan, nil),
+
+		sigMake:    "51 6A 4C 8B D0 C7 02 ?? ?? ?? ?? 8B C2 C3",
+		offMake:    0x07,
+		slot:       4,
+		sigUpdate:  "55 8B EC 51 56 57 8B F9 83 7F 44 00",
+		spanUpdate: 0x20,
+		sumUpdate:  region(mBossUpdate, 0x20, nil),
+	}
 }
 
 // mockCamera is the plan of the synthetic image's camera routines: short ones,
@@ -362,7 +441,7 @@ func TestResolveRefusals(t *testing.T) {
 		}},
 		// A relocation table that cannot be read.
 		{"relocation block size", "invalid reloc block", func(b []byte) { binary.LittleEndian.PutUint32(b[mockOff(mReloc)+4:], 6) }},
-		{"relocation table cut short", "truncated reloc block", func(b []byte) { binary.LittleEndian.PutUint32(b[o+140:], mRelocSize-8) }},
+		{"relocation table cut short", "truncated reloc block", func(b []byte) { binary.LittleEndian.PutUint32(b[o+140:], mRelocSize-16) }},
 		{"no relocation table", "invalid relocation directory", func(b []byte) { binary.LittleEndian.PutUint32(b[o+140:], 0) }},
 	} {
 		b := mock{}.build()

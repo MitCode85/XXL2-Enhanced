@@ -10,7 +10,7 @@ import (
 )
 
 const exeName = "oXXL2Game.exe"
-const version = "0.1.16-beta"
+const version = "0.2.0-beta"
 const maxFile = 256 << 20
 const (
 	ready       = "Available"

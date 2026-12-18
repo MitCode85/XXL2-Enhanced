@@ -200,6 +200,14 @@ func removalQuestion(st installState, workaround bool) string {
 	return q + "\n\nRemove XXL 2 Enhanced?"
 }
 
+// stillAsked reports whether the answer given to the question about removal,
+// which was put for the installation as it stood then, holds for it as it
+// stands now: it can still be removed, it is the same executable going back to
+// the same game as found, and the question would be the same one.
+func stillAsked(then, now installState, workaround bool) bool {
+	return now.removable() && now.hash == then.hash && now.base == then.base && removalQuestion(now, workaround) == removalQuestion(then, workaround)
+}
+
 // describeInstallation is the part of the Details text about the way back. It
 // names files in the backup folder and no path.
 func describeInstallation(st installState) string {

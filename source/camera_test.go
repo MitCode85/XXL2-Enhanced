@@ -250,11 +250,13 @@ func TestCameraOnSyntheticImage(t *testing.T) {
 }
 
 // The same file however it was reached: the camera code first or last, in one
-// step or three, and from the layout of earlier versions.
+// step or three, and from the layout of earlier versions. Reached this way the
+// camera fix is whole: its fourth part goes in as soon as the camera code and
+// the mouse code are both there, and its fifth with the camera code.
 func TestCameraHoweverReached(t *testing.T) {
 	asGame(t)
 	core := bare(t, mock{})
-	all := payload{Timer: true, Mouse: true, Camera: true, M: defaultMouse}
+	all := payload{Timer: true, Mouse: true, Camera: true, Boss: true, Ramp: true, M: defaultMouse}
 	want := mustAdd(t, core, all)
 	step := func(b []byte, e error, next func([]byte) ([]byte, error)) ([]byte, error) {
 		if e != nil {
@@ -286,7 +288,7 @@ func TestCameraHoweverReached(t *testing.T) {
 		t.Fatalf("%+v", f)
 	}
 	up, e := withCamera(old)
-	if e != nil || !bytes.Equal(up, mustAdd(t, core, payload{Mouse: true, Camera: true, M: defaultMouse})) {
+	if e != nil || !bytes.Equal(up, mustAdd(t, core, payload{Mouse: true, Camera: true, Boss: true, Ramp: true, M: defaultMouse})) {
 		t.Fatal("the earlier layout with the camera code added", e)
 	}
 	// Adding it twice adds it once.
@@ -334,13 +336,13 @@ func TestCameraRefusals(t *testing.T) {
 		"the collision routine returns otherwise": {flip(mCamCollide + 0x0f), "collision code differs from the known builds"},
 		"the call leads outside the file":         {func(b []byte) { le.PutUint32(b[mockOff(mCamPlace)+0x11:], rel(mCamPlace+0x15, mEmpty+0x10)) }, "collision code differs from the known builds"},
 		"no camera class":                         {flip(mCamClass + 0x1f), "camera class signature found 0 times"},
-		"the camera class twice":                  {func(b []byte) { copy(b[mockOff(mPad2)+0x140:], b[mockOff(mCamClass):mockOff(mCamClass)+0x40]) }, "camera class signature found 2 times"},
-		"its table is not a relocated address":    {func(b []byte) { copy(b[mockOff(mReloc)+mRelocSize-2:], []byte{0, 0}) }, "camera class table: operand is not a relocated address"},
+		"the camera class twice":                  {func(b []byte) { copy(b[mockOff(mSpare):], b[mockOff(mCamClass):mockOff(mCamClass)+0x40]) }, "camera class signature found 2 times"},
+		"its table is not a relocated address":    {func(b []byte) { copy(b[mockPad2Reloc(mCamClass+gameCamera.offTable):], []byte{0, 0}) }, "camera class table: operand is not a relocated address"},
 		"its table is in writable data":           {func(b []byte) { le.PutUint32(b[mockOff(mCamClass)+0x21:], mBase+mData+0x100) }, "camera class table: address is not in the expected kind of section"},
 		"its table is in code":                    {func(b []byte) { le.PutUint32(b[mockOff(mCamClass)+0x21:], mBase+mCamUpdate) }, "camera class table: address is not in the expected kind of section"},
 		"its table is below the image":            {func(b []byte) { le.PutUint32(b[mockOff(mCamClass)+0x21:], 0x1000) }, "camera class table: address below the image"},
 		"the mouse routine differs":               {flip(mMouse + 0x60), "camera code differs from the known builds"},
-		"placement names no relocated address":    {func(b []byte) { copy(b[mockOff(mReloc)+mRelocSize-4:], []byte{0, 0}) }, "camera placement code differs from the known builds"},
+		"placement names no relocated address":    {func(b []byte) { copy(b[mockPad2Reloc(mCamPlace+0x0c):], []byte{0, 0}) }, "camera placement code differs from the known builds"},
 		"its game state is in read-only data":     {func(b []byte) { le.PutUint32(b[mockOff(mCamPlace)+0x0c:], mBase+mRdata+0x100) }, "game state in camera placement: address is not in the expected kind of section"},
 		"its game state is not the mouse's":       {func(b []byte) { le.PutUint32(b[mockOff(mCamPlace)+0x0c:], mBase+mMenu+4) }, otherState},
 		"no room for sections":                    {func(b []byte) { b[0x40+24+224+8*40+5] = 1 }, "no section header space"},
@@ -550,8 +552,21 @@ func TestCameraInTheWindow(t *testing.T) {
 		t.Fatal(e)
 	}
 	after := releaseFixes(out, mustAnalyze(t, out))
-	if f := after[rowCamera]; f.Status != applied || !strings.Contains(f.Detail, "The camera code is in .xxlcode (0xF11 of 0x1000 bytes in use) and is reached from nine places") || rowText(after, fs, rowCamera, defaultOptions) != "Installed" {
+	if f := after[rowCamera]; f.Status != applied || rowText(after, fs, rowCamera, defaultOptions) != "Installed" ||
+		f.Detail != "The camera code with its boss and ramp parts is in .xxlcode (0x113B of 0x2000 bytes in use), reached from twelve places; its state is 0x200 bytes of .xxldata."+floorStaysOut {
 		t.Fatalf("%+v", f)
+	}
+	// Details is a message box and taller than some screens: what the row says
+	// is no longer than what version 0.1.16 said in the same two states, so
+	// that the box is no taller for this version's sake.
+	const said16, offered16 = "The camera code is in .xxlcode (0xF11 of 0x1000 bytes in use) and is reached from nine places in the game's camera routines; its state is 0xF0 bytes of .xxldata.",
+		"The game's four camera routines, its collision routine and the camera class found by signature, each the code of the known builds; the camera code goes into .xxlcode."
+	// (The synthetic game of this test does not take the floor gap code and the floor seam code, and the row
+	// says so, which the game's own files do not make it say: that is left out
+	// of the count here, and TestFloorOnTheGame counts what the game gets.)
+	said, offered := strings.TrimSuffix(after[rowCamera].Detail, floorStaysOut), strings.TrimSuffix(fs[rowCamera].Detail, floorLeftOut)
+	if len(said) > len(said16) || len(offered) > len(offered16) || said == after[rowCamera].Detail || offered == fs[rowCamera].Detail {
+		t.Fatalf("the camera row says more than it did: %d and %d characters, against %d and %d", len(said), len(offered), len(said16), len(offered16))
 	}
 	if planCount(after, defaultOptions) != 0 || canApply(after, aspectStatus(out), mouseStatus(out), defaultOptions, false) {
 		t.Fatal("something left to do after installing everything")
@@ -604,9 +619,11 @@ func TestCameraInTheWindow(t *testing.T) {
 // The two builds, by what was found in each by hand: the four routines, the
 // nine detours, where the two displaced jumps lead, where the focus routine
 // leaves its work out, the collision routine and the camera class's table;
-// and the SHA-256 of what the window installs, without and with the 4 GB
-// flag. Taken apart again below, each of those is the pinned output of
-// v0.1.15 for the same rows and the camera fix.
+// and the SHA-256 of what the window of v0.1.16 installed, without and with
+// the 4 GB flag. Taken apart again below, each of those is the pinned output
+// of v0.1.15 for the same rows and the camera fix. What this version's window
+// installs has the camera fix's fourth part too, and is pinned in
+// boss_test.go; without that part it is what v0.1.16 installed.
 var cameraBuilds = []struct {
 	name       string
 	fn         [4]uint32
@@ -615,10 +632,10 @@ var cameraBuilds = []struct {
 	before     string // what v0.1.15 wrote for the selection the window started with
 }{
 	{"GOG", [4]uint32{0x4ac1f0, 0x4ada20, 0x4b4d60, 0x4b9240},
-		cameraLayout{site: [9]uint32{0x4ac28f, 0x4ac2a1, 0x4ac327, 0x4ae6af, 0x4b4e09, 0x4b4f89, 0x4b92fd, 0x4b95a7, 0x4b95bd}, ja: 0x4ae87d, jne: 0x4b4e4b, skip: 0x4b502c, collide: 0x4ce910, table: 0x9cc908, root: 0xb584fc},
+		cameraLayout{site: [9]uint32{0x4ac28f, 0x4ac2a1, 0x4ac327, 0x4ae6af, 0x4b4e09, 0x4b4f89, 0x4b92fd, 0x4b95a7, 0x4b95bd}, ja: 0x4ae87d, jne: 0x4b4e4b, skip: 0x4b502c, collide: 0x4ce910, table: 0x9cc908, root: 0xb584fc, manager: 0x4b9240},
 		"626493c9e9ee1f9716ce0faf3c63e273eee60b6eaa75b9f66f4df909733d2e31", "e56ca1189b3e28223e3e430018f5af76f735988b1f3be55809e2f4025d5d9ac7", "374ca07a2bdecbccc1e6d5c0d45a425b58dc667ff6e13054fe8fa21c66434aa5"},
 	{"Steam", [4]uint32{0x4ac890, 0x4ae0c0, 0x4b5400, 0x4b98e0},
-		cameraLayout{site: [9]uint32{0x4ac92f, 0x4ac941, 0x4ac9c7, 0x4aed4f, 0x4b54a9, 0x4b5629, 0x4b999d, 0x4b9c47, 0x4b9c5d}, ja: 0x4aef1d, jne: 0x4b54eb, skip: 0x4b56cc, collide: 0x4cef90, table: 0x9cd978, root: 0xb597fc},
+		cameraLayout{site: [9]uint32{0x4ac92f, 0x4ac941, 0x4ac9c7, 0x4aed4f, 0x4b54a9, 0x4b5629, 0x4b999d, 0x4b9c47, 0x4b9c5d}, ja: 0x4aef1d, jne: 0x4b54eb, skip: 0x4b56cc, collide: 0x4cef90, table: 0x9cd978, root: 0xb597fc, manager: 0x4b98e0},
 		"b5a29852d170512c088807f8e0793dde2a748b5663c0b0fdc513e37958eff920", "c7a1515fdf8fd9d4fdf639db383c9ac3ff4a3f28b2a8f78cb202e66e41fc1fff", "b6a4d692028c6c599819c3a05392f8543f72dc0b66f59c5aae61131379e90b99"},
 }
 
@@ -667,27 +684,47 @@ func TestCameraOnTheGame(t *testing.T) {
 		if e != nil {
 			t.Fatal(k.name, e)
 		}
-		if digest(usual) != k.usual || digest(all) != k.all {
+		usualNow, allNow := usual, all // with the floor gap code and the floor seam code, as the window installs it now
+		usual, all = withoutFloor(t, usual), withoutFloor(t, all)
+		if digest(usual) != rampBuilds[im.k].usual || digest(all) != rampBuilds[im.k].all {
 			t.Fatalf("%s: the window's installation is %s, with the 4 GB flag %s", k.name, digest(usual), digest(all))
 		}
-		// With the camera code taken out of the sections again: what v0.1.15
-		// wrote for the same rows.
-		for i, out := range [][]byte{usual, all} {
+		for i, whole := range [][]byte{usual, all} {
+			// Without the camera fix's fourth and fifth parts: what v0.1.16
+			// installed.
+			wd, e := inspect(whole)
+			if e != nil || wd.layout != 2 || wd.w != (payload{Timer: true, Mouse: true, Camera: true, Boss: true, Ramp: true, M: defaultMouse}) || wd.used != 0x113b {
+				t.Fatalf("%s: %+v %v", k.name, wd.w, e)
+			}
+			w := wd.w
+			w.Boss, w.Ramp = false, false
+			out, e := addSections(wd.core, w)
+			if want := []string{k.usual, k.all}[i]; e != nil || digest(out) != want {
+				t.Fatalf("%s: without its fourth and fifth parts the output is %s, not what v0.1.16 wrote (%s)", k.name, digest(out), want)
+			}
+			// With the camera code taken out of the sections as well: what
+			// v0.1.15 wrote for the same rows.
 			ad, e := inspect(out)
 			if e != nil || ad.layout != 2 || ad.w != (payload{Timer: true, Mouse: true, Camera: true, M: defaultMouse}) || ad.used != 0xf11 {
 				t.Fatalf("%s: %+v %v", k.name, ad.w, e)
 			}
-			w := ad.w
+			w = ad.w
 			w.Camera = false
 			before, e := addSections(ad.core, w)
 			if want := []string{k.before, n.everything}[i]; e != nil || digest(before) != want {
 				t.Fatalf("%s: without the camera code the output is %s, not what v0.1.15 wrote (%s)", k.name, digest(before), want)
 			}
-			// And the other way: a game as v0.1.15 left it gets the camera fix
-			// and nothing else, and is then this output.
-			up, names, e := buildReleaseBundle(before, mustAnalyze(t, before), []Options{defaultOptions, everything}[i])
-			if e != nil || !slices.Equal(names, []string{cameraName}) || !bytes.Equal(up, out) {
-				t.Fatalf("%s: an installation of v0.1.15 brought up to date: %v %v", k.name, e, names)
+			// And the other way: a game as v0.1.15 left it, and one as v0.1.16
+			// left it, get the camera fix and nothing else, and are then what
+			// this version installs.
+			for _, earlier := range [][]byte{before, out} {
+				up, names, e := buildReleaseBundle(earlier, mustAnalyze(t, earlier), []Options{defaultOptions, everything}[i])
+				if e == nil {
+					up = withoutFloor(t, up)
+				}
+				if e != nil || !slices.Equal(names, []string{cameraName}) || !bytes.Equal(up, whole) {
+					t.Fatalf("%s: an installation of v0.1.15 or v0.1.16 brought up to date: %v %v", k.name, e, names)
+				}
 			}
 			// Of the game's own bytes the two differ in the nine detours only.
 			op := mustParse(t, out)
@@ -739,10 +776,10 @@ func TestCameraOnTheGame(t *testing.T) {
 				t.Fatalf("%s: a turn of the mouse does not go through the camera code", k.name)
 			}
 		}
-		if e = verifyBundle(im.b, fs, mouseStatus(im.b), usual, defaultOptions); e != nil {
+		if e = verifyBundle(im.b, fs, mouseStatus(im.b), usualNow, defaultOptions); e != nil {
 			t.Fatal(k.name, e)
 		}
-		thereAndBack(t, im.b, usual, all)
+		thereAndBack(t, im.b, usualNow, allNow)
 		t.Logf("%s: essential features %s, with the 4 GB flag %s", k.name, digest(usual), digest(all))
 	}
 }
@@ -829,8 +866,9 @@ func TestCameraReleaseCandidate(t *testing.T) {
 	if e != nil || !slices.Equal(names, []string{cameraName}) || !bytes.Equal(out[k.atOff:k.atOff+researchSize], ran[k.atOff:k.atOff+researchSize]) {
 		t.Fatal(e, names)
 	}
+	out = withoutFloor(t, out)
 	ad, e := inspect(out)
-	if e != nil || ad.layout != 2 || ad.w != (payload{Mouse: true, Camera: true, M: defaultMouse}) {
+	if e != nil || ad.layout != 2 || ad.w != (payload{Mouse: true, Camera: true, Boss: true, Ramp: true, M: defaultMouse}) {
 		t.Fatalf("%+v %v", ad.w, e)
 	}
 	op := mustParse(t, out)

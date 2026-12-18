@@ -145,7 +145,7 @@ func TestLayout(t *testing.T) {
 			"mouse gate": 22, "mouse look": 66, "cursor capture": 90, "wheel zoom": 54, "mouse numbers": 8}
 		end := 0
 		for _, p := range pl.code.pieces {
-			if p.at < end || p.at+p.size > codeRoom || p.size != sizes[p.name] {
+			if p.at < end || p.at+p.size > codeRoom(w) || p.size != sizes[p.name] {
 				t.Fatalf("%+v", pl.code.pieces)
 			}
 			end = p.at + p.size
@@ -171,7 +171,7 @@ func TestLayout(t *testing.T) {
 		t.Fatal(e)
 	}
 	// What is in use now leaves most of the page free for what comes later.
-	if pl, _ := layout(code, payload{Timer: true, Mouse: true}); codeRoom-pl.code.used < 0xe00 || dataRoom-pl.data.used < 0xff0 {
+	if pl, _ := layout(code, payload{Timer: true, Mouse: true}); codePage-pl.code.used < 0xe00 || dataRoom-pl.data.used < 0xff0 {
 		t.Fatal("less room left than this version is meant to leave")
 	}
 }
@@ -1032,3 +1032,69 @@ func TestSectionCodeRefusals(t *testing.T) {
 
 func second[T any](_ T, e error) error        { return e }
 func third[T, U any](_ T, _ U, e error) error { return e }
+
+// The header keeps two totals, the size of all code and of all initialised
+// data, and adding the sections adds to both. A file in which one of them is
+// smaller than what the sections account for was not written this way, and is
+// not taken for this patcher's work, in either layout. (Before v0.1.17 taking
+// the sections out wrapped such a total round, and building them again
+// wrapped it back, so that the file was recognised all the same; an
+// independent review of v0.1.16 pointed at the subtraction.)
+func TestHeaderTotalsSmallerThanWhatWasAdded(t *testing.T) {
+	asGame(t)
+	core := bare(t, mock{})
+	p := mustParse(t, core)
+	old, e := addEarlier(core, defaultMouse)
+	if e != nil {
+		t.Fatal(e)
+	}
+	files := map[string][]byte{"the layout of v0.1.5 to v0.1.14": old}
+	for name, w := range map[string]payload{
+		"timer":                {Timer: true},
+		"mouse":                {Mouse: true, M: defaultMouse},
+		"camera":               {Camera: true},
+		"everything, one page": {Timer: true, Mouse: true, Camera: true, M: defaultMouse},
+		"everything":           {Timer: true, Mouse: true, Camera: true, Boss: true, M: defaultMouse},
+	} {
+		files[name] = mustAdd(t, core, w)
+	}
+	for name, out := range files {
+		if _, e := inspect(out); e != nil {
+			t.Fatal(name, e)
+		}
+		for what, off := range map[string]int{"code": p.opt + 4, "initialised data": p.opt + 8} {
+			added := u32(out, off) - u32(core, off)
+			if added == 0 || added > 0x100000 {
+				t.Fatalf("%s: the sections add %#x to the size of %s", name, added, what)
+			}
+			for _, v := range []uint32{0, 0x10, added - 1} {
+				bad := bytes.Clone(out)
+				put32(bad, off, v)
+				ad, e := inspect(bad)
+				if e == nil || e.Error() != "header totals smaller than the added sections" || ad.layout != 0 {
+					t.Fatalf("%s: size of %s %#x: %v", name, what, v, e)
+				}
+				if f := nativeStatus(bad); f.Status == applied || f.Status == ready {
+					t.Fatalf("%s: size of %s %#x: the mouse code reads %s", name, what, v, f.Status)
+				}
+				if f := cameraStatus(bad); f.Status != unsupported {
+					t.Fatalf("%s: size of %s %#x: the camera fix reads %s", name, what, v, f.Status)
+				}
+			}
+			// Exactly what was added, on a game whose own total is nothing, is
+			// still in order: nothing is taken below zero.
+			zero := bytes.Clone(core)
+			put32(zero, off, 0)
+			if name != "the layout of v0.1.5 to v0.1.14" {
+				ad, _ := inspect(out)
+				again, e := addSections(zero, ad.w)
+				if e != nil || u32(again, off) != added {
+					t.Fatalf("%s: on a game with no %s of its own: %v", name, what, e)
+				}
+				if _, e = inspect(again); e != nil {
+					t.Fatalf("%s: %v", name, e)
+				}
+			}
+		}
+	}
+}

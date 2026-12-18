@@ -25,12 +25,22 @@ import (
 // refuses when the section is full. The pieces are asked for in one order, so
 // a game with the same things added is the same file whatever was installed
 // first, and what a file holds can be checked by building it again.
+//
+// One page of code held everything up to version 0.1.16. The boss camera's
+// code does not fit beside the rest in what that left, so a section that holds
+// it is two pages, and .xxldata and .xxlrel follow one page later; a section
+// without it is one page, as before, and is the file versions 0.1.15 and
+// 0.1.16 wrote. Which it is follows from what the section says it holds. The
+// ramp ceiling code is small and fits in the one page where the boss camera's
+// code is not there, and in the second where it is. The floor gap code and the
+// floor seam code, which version 0.2.0 added, come last
+// and make the section two pages whether or not the boss camera's code is in.
 const (
 	codeSection = ".xxlcode"
 	dataSection = ".xxldata"
 	relSection  = ".xxlrel"
 
-	codeRoom = 0x1000 // .xxlcode: one page of the image, all of it in the file
+	codePage = 0x1000 // .xxlcode: one page of the image, all of it in the file
 	dataRoom = 0x1000 // .xxldata: one page of the image, zero when the game starts
 	dataFile = 0x200  // how much of .xxldata is in the file; the rest is not stored
 
@@ -41,6 +51,11 @@ const (
 	holdsTimer  = 1 // bits of those two bytes
 	holdsMouse  = 2
 	holdsCamera = 4
+	holdsBoss   = 8
+	holdsRamp   = 16
+	holdsGap    = 32
+	holdsSeam   = 64
+	holdsAll    = holdsTimer | holdsMouse | holdsCamera | holdsBoss | holdsRamp | holdsGap | holdsSeam
 )
 
 // payload is what the sections are to hold.
@@ -48,7 +63,46 @@ type payload struct {
 	Timer  bool          // the timer request and its release: the engine timing fix
 	Mouse  bool          // mouse look, cursor capture and wheel zoom
 	Camera bool          // the camera fix
+	Boss   bool          // its fourth part, the boss camera's release for the mouse; only with Camera and Mouse
+	Ramp   bool          // its fifth part, the ceiling that does not pull the camera up; only with Camera
+	Gap    bool          // its sixth part, the camera that keeps its place over a gap in the floor; only with Camera
+	Seam   bool          // the floor seam correction, a hero's step carried over a seam in the floor; goes in with Camera
 	M      mouseSettings // the two numbers the mouse code reads; only with Mouse
+}
+
+// codeRoom is how many bytes .xxlcode has for a payload.
+func codeRoom(w payload) int {
+	if w.Boss || w.Gap || w.Seam {
+		return 2 * codePage
+	}
+	return codePage
+}
+
+// bits is how a payload is written into the two bytes after the mark, and
+// payloadOf reads it back; ok is false for bits no version writes.
+func (w payload) bits() (b uint16) {
+	for i, in := range []bool{w.Timer, w.Mouse, w.Camera, w.Boss, w.Ramp, w.Gap, w.Seam} {
+		if in {
+			b |= 1 << i
+		}
+	}
+	return b
+}
+
+func payloadOf(b uint16) (w payload, ok bool) {
+	w = payload{Timer: b&holdsTimer != 0, Mouse: b&holdsMouse != 0, Camera: b&holdsCamera != 0, Boss: b&holdsBoss != 0, Ramp: b&holdsRamp != 0,
+		Gap: b&holdsGap != 0, Seam: b&holdsSeam != 0}
+	return w, b != 0 && b&^holdsAll == 0 && w.sound()
+}
+
+// sound reports whether the parts of a payload go together: the boss camera's
+// code is part of the camera fix and reads what the mouse code keeps; the ramp
+// ceiling code is part of the camera fix and calls into the camera code, and so
+// does the floor gap code. The floor seam code calls nothing of ours; it is
+// installed and taken out with the camera fix, whose row it goes by in the
+// window, so it is not written without it either.
+func (w payload) sound() bool {
+	return (!w.Boss || (w.Camera && w.Mouse)) && (!w.Ramp || w.Camera) && (!w.Gap || w.Camera) && (!w.Seam || w.Camera)
 }
 
 // arena hands out the room of one section.
@@ -92,10 +146,16 @@ type plan struct {
 	gate, look, capture, zoom, numbers, mouseState uint32
 
 	camera, cameraState uint32
+
+	boss, bossState uint32
+
+	ramp uint32
+
+	gap, seam uint32
 }
 
 // layout places the pieces of a payload in sections that begin at code.
-func layout(code uint32, w payload) (plan, error) { return layoutIn(code, w, codeRoom, dataRoom) }
+func layout(code uint32, w payload) (plan, error) { return layoutIn(code, w, codeRoom(w), dataRoom) }
 
 // layoutIn does so for sections of a given size. The order here is the order
 // in the file.
@@ -131,6 +191,19 @@ func layoutIn(code uint32, w payload, codeRoom, dataRoom int) (plan, error) {
 	if w.Camera {
 		pl.camera = take(&pl.code, "camera code", cameraSize, 16)
 		pl.cameraState = take(&pl.data, "camera state", cameraStateSize, 16)
+	}
+	if w.Boss {
+		pl.boss = take(&pl.code, "boss camera code", bossSize, 16)
+		pl.bossState = take(&pl.data, "boss camera state", bossStateSize, 16)
+	}
+	if w.Ramp {
+		pl.ramp = take(&pl.code, "ramp ceiling code", rampSize, 16)
+	}
+	if w.Gap {
+		pl.gap = take(&pl.code, "camera floor gap code", gapSize, 16)
+	}
+	if w.Seam {
+		pl.seam = take(&pl.code, "floor seam code", seamSize, 16)
 	}
 	return pl, err
 }
@@ -204,6 +277,15 @@ func inject(core []byte, w payload) ([]byte, error) {
 	if w.Mouse && !w.M.valid() {
 		return nil, fmt.Errorf("mouse settings out of range")
 	}
+	if w.Boss && !(w.Camera && w.Mouse) {
+		return nil, fmt.Errorf("the boss camera's code goes in only beside the camera code and the mouse code")
+	}
+	if w.Ramp && !w.Camera {
+		return nil, fmt.Errorf("the ramp ceiling code goes in only beside the camera code")
+	}
+	if (w.Gap || w.Seam) && !w.Camera {
+		return nil, fmt.Errorf("the floor gap code and the floor seam code go in only beside the camera code")
+	}
 	if !w.Mouse {
 		w.M = mouseSettings{}
 	}
@@ -220,21 +302,12 @@ func inject(core []byte, w payload) ([]byte, error) {
 		return nil, e
 	}
 	o, n := p.opt, len(p.sections)
+	room := uint32(codeRoom(w))
 	out := bytes.Clone(core)
-	blob := bytes.Repeat([]byte{0xcc}, codeRoom)
+	blob := bytes.Repeat([]byte{0xcc}, int(room))
 	put := func(at uint32, x []byte) { copy(blob[at-code:], x) }
-	head := []byte(layoutMark)
-	var bits uint16
-	if w.Timer {
-		bits |= holdsTimer
-	}
-	if w.Mouse {
-		bits |= holdsMouse
-	}
-	if w.Camera {
-		bits |= holdsCamera
-	}
-	put(pl.head, append(head, byte(bits), byte(bits>>8)))
+	bits := w.bits()
+	put(pl.head, append([]byte(layoutMark), byte(bits), byte(bits>>8)))
 
 	if w.Timer {
 		s, e := p.timerSites()
@@ -273,6 +346,46 @@ func inject(core []byte, w payload) ([]byte, error) {
 		if e = cameraDetours(p, out, c, pl.camera); e != nil {
 			return nil, e
 		}
+		if w.Boss {
+			bl, e := resolveBoss(p, c)
+			if e != nil {
+				return nil, e
+			}
+			put(pl.boss, bossCode(bossPlaces{pl.boss, pl.bossState, pl.mouseState, pl.numbers}, bl, c, l))
+			if e = bossDetours(p, out, bl, pl.boss); e != nil {
+				return nil, e
+			}
+		}
+		if w.Ramp {
+			rl, e := resolveRamp(p, c)
+			if e != nil {
+				return nil, e
+			}
+			put(pl.ramp, rampCode(pl.ramp, pl.camera+offOwnerAnyFlags, rl))
+			if e = rampDetour(p, out, rl, pl.ramp); e != nil {
+				return nil, e
+			}
+		}
+		if w.Gap {
+			gl, e := resolveGap(p, c)
+			if e != nil {
+				return nil, e
+			}
+			put(pl.gap, gapCode(pl.gap, pl.camera+offOwnerAnyFlags, gl))
+			if e = gapDetour(p, out, gl, pl.gap); e != nil {
+				return nil, e
+			}
+		}
+		if w.Seam {
+			sl, e := resolveSeam(p)
+			if e != nil {
+				return nil, e
+			}
+			put(pl.seam, seamCode(pl.seam, sl))
+			if e = seamDetour(p, out, sl, pl.seam); e != nil {
+				return nil, e
+			}
+		}
 	}
 
 	var rel []byte
@@ -298,8 +411,8 @@ func inject(core []byte, w payload) ([]byte, error) {
 		}
 	}
 
-	data := code + alignUp(codeRoom, 0x1000)
-	secs := []newSection{{codeSection, code, codeRoom, 0x60000020, blob}, {dataSection, data, dataRoom, 0xc0000040, make([]byte, dataFile)}}
+	data := code + alignUp(room, 0x1000)
+	secs := []newSection{{codeSection, code, room, 0x60000020, blob}, {dataSection, data, dataRoom, 0xc0000040, make([]byte, dataFile)}}
 	end := data + alignUp(dataRoom, 0x1000)
 	if rel != nil {
 		secs = append(secs, newSection{relSection, end, uint32(len(rel)), 0x42000040, rel})
@@ -310,7 +423,7 @@ func inject(core []byte, w payload) ([]byte, error) {
 	}
 	out = appendSections(out, hdr, secs)
 	put16(out, o-24+6, uint16(n+len(secs)))
-	put32(out, o+4, u32(out, o+4)+codeRoom)
+	put32(out, o+4, u32(out, o+4)+room)
 	put32(out, o+8, u32(out, o+8)+dataFile)
 	put32(out, o+56, end)
 	put32(out, o+64, 0)
@@ -371,18 +484,21 @@ func strip(b []byte) ([]byte, payload, error) {
 		return nil, w, fmt.Errorf("no sections of this version's layout")
 	}
 	code := p.sections[first]
-	if code.size != codeRoom || code.raw+codeRoom > len(b) {
+	if (code.size != codePage && code.size != 2*codePage) || code.raw+code.size > len(b) {
 		return nil, w, fmt.Errorf("code section of another size")
 	}
-	blob := b[code.raw : code.raw+codeRoom]
-	if string(blob[:len(layoutMark)]) != layoutMark {
+	if string(b[code.raw:code.raw+len(layoutMark)]) != layoutMark {
 		return nil, w, fmt.Errorf("code section without this version's mark")
 	}
-	bits := u16(blob, len(layoutMark))
-	if bits == 0 || bits&^(holdsTimer|holdsMouse|holdsCamera) != 0 {
+	var ok bool
+	if w, ok = payloadOf(u16(b, code.raw+len(layoutMark))); !ok {
 		return nil, w, fmt.Errorf("code section holds something this version does not know")
 	}
-	w.Timer, w.Mouse, w.Camera = bits&holdsTimer != 0, bits&holdsMouse != 0, bits&holdsCamera != 0
+	room := codeRoom(w)
+	if code.size != room {
+		return nil, w, fmt.Errorf("code section of another size")
+	}
+	blob := b[code.raw : code.raw+room]
 	if w.Mouse != (count == 3) {
 		return nil, w, fmt.Errorf("unexpected number of sections")
 	}
@@ -455,13 +571,59 @@ func strip(b []byte) ([]byte, payload, error) {
 				return nil, w, e
 			}
 		}
+		if w.Boss {
+			site, displaced, call, blend := bossUndo(blob[in(pl.boss):in(pl.boss)+bossSize], pl.boss, sites)
+			if e = restore(site, displaced); e != nil {
+				return nil, w, e
+			}
+			if e = restore(call+1, b32(blend-(call+5))); e != nil {
+				return nil, w, e
+			}
+		}
+		if w.Ramp {
+			site, jump, e := rampUndo(blob[in(pl.ramp):in(pl.ramp)+rampSize], pl.ramp)
+			if e != nil {
+				return nil, w, e
+			}
+			if e = restore(site, jump); e != nil {
+				return nil, w, e
+			}
+		}
+		if w.Gap {
+			site, jump, e := gapUndo(blob[in(pl.gap):in(pl.gap)+gapSize], pl.gap)
+			if e != nil {
+				return nil, w, e
+			}
+			if e = restore(site, jump); e != nil {
+				return nil, w, e
+			}
+		}
+		if w.Seam {
+			site, call, e := seamUndo(blob[in(pl.seam):in(pl.seam)+seamSize], pl.seam)
+			if e != nil {
+				return nil, w, e
+			}
+			if e = restore(site, call); e != nil {
+				return nil, w, e
+			}
+		}
 	}
 
 	o := p.opt
 	sh := code.hdr
+	// The header's two totals grew by what was added. One that is smaller than
+	// that was not written by this patcher; taken away from, it would wrap
+	// round, and adding the sections again would wrap it back unnoticed.
+	added := uint32(dataFile)
+	if count == 3 {
+		added += uint32(p.sections[first+2].size)
+	}
+	if u32(b, o+4) < uint32(room) || u32(b, o+8) < added {
+		return nil, w, fmt.Errorf("header totals smaller than the added sections")
+	}
 	copy(out[sh:sh+40*count], make([]byte, 40*count))
 	put16(out, o-24+6, uint16(len(p.sections)-count))
-	put32(out, o+4, u32(b, o+4)-codeRoom)
+	put32(out, o+4, u32(b, o+4)-uint32(room))
 	put32(out, o+8, u32(b, o+8)-dataFile)
 	put32(out, o+56, uint32(code.rva))
 	if count == 3 {
@@ -531,7 +693,7 @@ func addSections(core []byte, w payload) ([]byte, error) {
 
 // added is what an image says about the sections the patcher adds.
 type added struct {
-	layout  int     // 0: none. 1: as versions 0.1.5 to 0.1.14 wrote them. 2: as this version does.
+	layout  int     // 0: none. 1: as versions 0.1.5 to 0.1.14 wrote them. 2: as version 0.1.15 and every one since does.
 	w       payload // what they hold
 	core    []byte  // the image with them taken out; nil when there are none
 	numbers int     // file offset of the two mouse numbers, with Mouse
@@ -617,7 +779,7 @@ func withCamera(b []byte) ([]byte, error) {
 		return nil, e
 	}
 	ad.w.Camera = true
-	return addSections(ad.without(b), ad.w)
+	return addSections(ad.without(b), ad.whole(b))
 }
 
 func withMouse(b []byte, m mouseSettings) ([]byte, error) {
@@ -626,5 +788,73 @@ func withMouse(b []byte, m mouseSettings) ([]byte, error) {
 		return nil, e
 	}
 	ad.w.Mouse, ad.w.M = true, m
-	return addSections(ad.without(b), ad.w)
+	return addSections(ad.without(b), ad.released(b))
+}
+
+// The camera fix has two parts that an executable may or may not take, each
+// on its own: the boss camera's release for the mouse and the ramp ceiling
+// code. In an executable that lacks the places one of them needs, the rest is
+// installed without it, as the version before that part installed it.
+//
+// released is a payload with the first of them in: it goes in as soon as the
+// camera code and the mouse code are both there, which is why the mouse code
+// brings it along. whole is that and the second, which needs the camera code
+// only: it is what installing or updating the camera fix writes. Installing
+// the mouse code does not add the second by itself, because that would change
+// what the camera fix's row reads without the row having been asked. The
+// floor gap code and the floor seam code go in the same way as the second.
+// noBoss and the others are why the image does not take a part; nil when it
+// does.
+func (w payload) released(noBoss error) payload {
+	if w.Camera && w.Mouse && !w.Boss && noBoss == nil {
+		w.Boss = true
+	}
+	return w
+}
+
+func (w payload) whole(noBoss, noRamp, noGap, noSeam error) payload {
+	w = w.released(noBoss)
+	if w.Camera && !w.Ramp && noRamp == nil {
+		w.Ramp = true
+	}
+	if w.Camera && !w.Gap && noGap == nil {
+		w.Gap = true
+	}
+	if w.Camera && !w.Seam && noSeam == nil {
+		w.Seam = true
+	}
+	return w
+}
+
+func (ad added) released(b []byte) payload {
+	noBoss, _, _, _ := cameraParts(ad.without(b))
+	return ad.w.released(noBoss)
+}
+
+func (ad added) whole(b []byte) payload {
+	return ad.w.whole(cameraParts(ad.without(b)))
+}
+
+// bossFits reports why the boss camera's code cannot go into an image that
+// carries none of the added sections; nil when it can. rampFits does so for
+// the ramp ceiling code.
+func bossFits(core []byte) error {
+	noBoss, _, _, _ := cameraParts(core)
+	return noBoss
+}
+
+func rampFits(core []byte) error {
+	_, noRamp, _, _ := cameraParts(core)
+	return noRamp
+}
+
+// gapFits and seamFits do so for the floor gap code and the floor seam code.
+func gapFits(core []byte) error {
+	_, _, noGap, _ := cameraParts(core)
+	return noGap
+}
+
+func seamFits(core []byte) error {
+	_, _, _, noSeam := cameraParts(core)
+	return noSeam
 }

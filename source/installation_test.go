@@ -830,6 +830,42 @@ func TestEarlierInstallationWithBindings(t *testing.T) {
 	if in := g.kept(); in != nil {
 		t.Fatalf("an Apply that did not happen left %d file(s) in the folder", len(in))
 	}
+	// The same when the name its copy of the settings file would get is taken
+	// by something else: the copy goes in under the next name, and that is the
+	// file that goes again. What was in the way stays. (An independent review of
+	// v0.1.16 found that the copy under the next name was left behind.)
+	g = newInstall(t, stock, settingsWith(custom, ""))
+	g.applyEarlier(everything, false, idle, os.Rename)
+	asBefore(t, g.exe)
+	b, st = g.current()
+	os.MkdirAll(backupDir(g.exe), 0700)
+	os.WriteFile(filepath.Join(backupDir(g.exe), st.settings.Backup), []byte("in the way"), 0600)
+	out, names, _ = buildReleaseBundle(b, mustAnalyze(t, b), faster)
+	if _, _, e = applyAll(g.exe, b, out, names, st, false, idle, onGame(func(string, string) error { return errReplace })); !errors.Is(e, errReplace) {
+		t.Fatal(e)
+	}
+	if in := g.kept(); len(in) != 1 || in[st.settings.Backup] != "in the way" {
+		t.Fatalf("an Apply that did not happen left %d file(s) in the folder beside the one that was there", len(in)-1)
+	}
+	// A copy that was in the folder already, with the very bytes: it is used
+	// as it is, and an Apply that does not happen leaves it where it was.
+	os.Remove(filepath.Join(backupDir(g.exe), st.settings.Backup))
+	os.WriteFile(filepath.Join(backupDir(g.exe), st.settings.Backup), settingsWith(custom, ""), 0600)
+	if _, _, e = applyAll(g.exe, b, out, names, st, false, idle, onGame(func(string, string) error { return errReplace })); !errors.Is(e, errReplace) {
+		t.Fatal(e)
+	}
+	if in := g.kept(); len(in) != 1 || in[st.settings.Backup] != string(settingsWith(custom, "")) {
+		t.Fatalf("an Apply that did not happen took away a copy it had not made, or left another: %d file(s)", len(in))
+	}
+	os.WriteFile(filepath.Join(backupDir(g.exe), st.settings.Backup), []byte("in the way"), 0600)
+	// And when the Apply does happen, the copy is there under that next name,
+	// and the record names it.
+	if _, _, e = applyAll(g.exe, b, out, names, st, false, idle, os.Rename); e != nil {
+		t.Fatal(e)
+	}
+	if in, r := g.kept(), g.record(); r == nil || r.Settings == nil || !strings.HasSuffix(r.Settings.Backup, "-2.bak") || in[r.Settings.Backup] != string(settingsWith(custom, "")) || in[st.settings.Backup] != "in the way" {
+		t.Fatalf("the copy of the settings file is not in the folder under the next name: %+v", g.record().Settings)
+	}
 
 	// The earlier copy of the settings file cannot be brought into the folder
 	// (every name it could get is taken by something else). Then nothing is
@@ -1285,10 +1321,20 @@ func TestBindingsOfEarlierTransactions(t *testing.T) {
 	custom := stockOther
 	custom[12] = 0x02
 	old := settingsWith(custom, "")
-	name, e := backupSettings(dir, "20260101T000000.000000000Z", old)
-	if e != nil {
-		t.Fatal(e)
+	name, created, e := backupSettings(dir, "20260101T000000.000000000Z", old)
+	if e != nil || !created {
+		t.Fatal(e, created)
 	}
+	// Asked again for the same bytes it uses the copy that is there, and says
+	// that it made nothing; for other bytes it takes the next name, and says
+	// that it made that.
+	if again, made, e := backupSettings(dir, "20260101T000000.000000000Z", old); e != nil || made || again != name {
+		t.Fatal(again, made, e)
+	}
+	if next, made, e := backupSettings(dir, "20260101T000000.000000000Z", settingsWith(custom, "something else")); e != nil || !made || next == name || !strings.HasSuffix(next, "-2.bak") {
+		t.Fatal(next, made, e)
+	}
+	os.Remove(filepath.Join(dir, settingsFile+".xxl2fix-20260101T000000.000000000Z-2.bak"))
 	done := &SettingsRecord{Installed: modernOther, Backup: name, Before: digest(old), Original: custom}
 	open := &SettingsRecord{Pending: true, Installed: modernOther}
 	first := link{"a", "b", "", done, dir, timeAt(1)}
@@ -1326,7 +1372,7 @@ func TestBindingsOfEarlierTransactions(t *testing.T) {
 	// Of two transactions that replaced bindings, the first is the one that saw
 	// them as they were before the fix.
 	os.WriteFile(filepath.Join(dir, name), old, 0600)
-	second, _ := backupSettings(dir, "20260102T000000.000000000Z", settingsWith(stockFrench, ""))
+	second, _, _ := backupSettings(dir, "20260102T000000.000000000Z", settingsWith(stockFrench, ""))
 	again := &SettingsRecord{Installed: modernOther, Backup: second, Before: digest(settingsWith(stockFrench, "")), Original: stockFrench}
 	if s, _ := bindingsOf("c", []link{{"b", "c", "", again, dir, timeAt(5)}, first}); s == nil || s.Original != custom {
 		t.Fatalf("%+v", s)

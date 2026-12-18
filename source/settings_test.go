@@ -507,7 +507,11 @@ func TestMigrateSettingsPicksUpWhereItStopped(t *testing.T) {
 	second := settingsFile + ".xxl2fix-" + testTag + "-2.bak"
 	msg, saved := migrate(exe, s, os.Rename)
 	by := folder(t, filepath.Dir(exe))
-	if *s != done || len(saved) != 0 || by[second] != string(later) || by[testSettingsBackup] != string(old) || len(by) != 2 ||
+	// The record is saved once before the swap, naming the second copy as the
+	// one to put back should the swap break the file; with the swap made, that
+	// is over, and the record is as after any first installation.
+	if *s != done || len(saved) != 1 || saved[0].Removing != second || saved[0].RemovingSum != digest(later) || saved[0].Backup != testSettingsBackup || !saved[0].valid() ||
+		by[second] != string(later) || by[testSettingsBackup] != string(old) || len(by) != 2 ||
 		folder(t, filepath.Dir(path))[settingsFile] != string(settingsWith(modernOther, "saved by the game")) || !strings.Contains(msg, "replaced with the new layout. The previous settings file is kept as "+second) {
 		t.Fatal(msg, *s)
 	}
@@ -518,6 +522,46 @@ func TestMigrateSettingsPicksUpWhereItStopped(t *testing.T) {
 	migrate(exe, s, refuse)
 	os.WriteFile(path, later, 0600)
 	if msg, _ = migrate(exe, s, damages); !s.Pending || !s.Begun || s.Backup != testSettingsBackup || !strings.Contains(msg, "Copy "+second+" beside the game executable to _Save\\Local Settings.ob by hand") {
+		t.Fatal(msg, *s)
+	}
+	// The message offers a second way: click Apply again. That click has to put
+	// back the same file, the one of a moment ago, and not the first copy, or
+	// what the game saved in between is gone from the settings. (Found by an
+	// independent review of v0.1.16: the record named only the first copy.)
+	if s.Removing != second || s.RemovingSum != digest(later) || !s.valid() {
+		t.Fatalf("the record does not name the copy to put back: %+v", *s)
+	}
+	broken := *s
+	msg, _ = migrate(exe, s, os.Rename)
+	if *s != done || folder(t, filepath.Dir(path))[settingsFile] != string(settingsWith(modernOther, "saved by the game")) ||
+		!strings.Contains(msg, "was put back from its copy") || !strings.Contains(msg, "replaced with the new layout. The previous settings file is kept as "+second) {
+		t.Fatalf("the next Apply after a swap that broke the file: %s %+v", msg, *s)
+	}
+	// Or Remove is clicked instead: the same file goes back, with the bindings
+	// from before in it, and there is nothing more to do about them.
+	os.WriteFile(path, []byte("damaged"), 0600)
+	if msg, settled := restore(exe, &broken, os.Rename); !settled || folder(t, filepath.Dir(path))[settingsFile] != string(later) || !strings.Contains(msg, "was put back from its copy") {
+		t.Fatalf("removal after a swap that broke the file: %s", msg)
+	}
+	// A swap that is refused, or fails and is undone, leaves the file whole:
+	// nothing is owed, and the record does not go on naming the second copy.
+	for label, failing := range map[string]func(string, string) error{"refused": refuse, "removed and put back": removes} {
+		exe, path = gameWithSettings(t, old)
+		s = pendingRecord(false)
+		migrate(exe, s, refuse)
+		os.WriteFile(path, later, 0600)
+		if msg, _ = migrate(exe, s, failing); !s.Pending || s.Removing != "" || s.RemovingSum != "" || folder(t, filepath.Dir(path))[settingsFile] != string(later) {
+			t.Fatalf("%s: %s %+v", label, msg, *s)
+		}
+	}
+	// The record cannot be saved before the swap: nothing is touched, and the
+	// record does not claim a copy to put back.
+	exe, path = gameWithSettings(t, old)
+	s = pendingRecord(false)
+	migrate(exe, s, refuse)
+	os.WriteFile(path, later, 0600)
+	if msg = migrateSettings(exe, s, filepath.Dir(exe), testTag, func() error { return errReplace }, never); !s.Pending || s.Removing != "" ||
+		!strings.Contains(msg, "left alone because the installation record could not be updated") || folder(t, filepath.Dir(path))[settingsFile] != string(later) {
 		t.Fatal(msg, *s)
 	}
 	// ... and no copy of it can be made: nothing is touched.

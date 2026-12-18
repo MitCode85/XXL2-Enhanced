@@ -575,7 +575,7 @@ func (p *peImage) request() (Fix, bool) {
 	}
 	if ad.w.Timer {
 		f.Status = applied
-		f.Detail = fmt.Sprintf("The timer request and its release are in %s (0x%X of 0x%X bytes in use): the request is reached from the startup code, the release from the call of exit after WinMain. The request's state is the byte at 0x%X of the running game: 1 while it is held, 2 once it is released, 0x81 to 0x83 if it could not be made.", codeSection, ad.used, codeRoom, p.base+ad.state)
+		f.Detail = fmt.Sprintf("The timer request and its release are in %s (0x%X of 0x%X bytes in use): the request is reached from the startup code, the release from the call of exit after WinMain. The request's state is the byte at 0x%X of the running game: 1 while it is held, 2 once it is released, 0x81 to 0x83 if it could not be made.", codeSection, ad.used, codeRoom(ad.w), p.base+ad.state)
 		return f, true
 	}
 	// Without one in the added sections: the entry point, and the section it is in.

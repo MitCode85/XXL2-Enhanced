@@ -669,7 +669,16 @@ func browse() {
 	title, _ := syscall.UTF16PtrFromString("Select oXXL2Game.exe")
 	o := openFileName{owner: hwnd, filter: &f[0], filterIndex: 1, file: &buf[0], maxFile: uint32(len(buf)), title: title, flags: 0x00001000 | 0x00000800 | 0x00080000 | 0x00000008}
 	o.size = uint32(unsafe.Sizeof(o))
+	// The dialog makes the folder that was browsed to the current directory of
+	// the process, and the flag that asks it not to is documented as having no
+	// effect for this function. That keeps the folder in use for as long as the
+	// patcher is open, and Rescan looks in the current directory. So it is put
+	// back afterwards.
+	wd, we := os.Getwd()
 	r, _, _ := dlg.NewProc("GetOpenFileNameW").Call(uintptr(unsafe.Pointer(&o)))
+	if we == nil {
+		os.Chdir(wd)
+	}
 	if r != 0 {
 		selectManual(syscall.UTF16ToString(buf))
 	}
@@ -809,7 +818,12 @@ func doApply() {
 		refresh(false) // the selection stays for another try
 		return
 	case len(names) == 0:
-		msg(note, 0x40) // only the saved key bindings were outstanding
+		// Only the saved key bindings were outstanding. If the record changed
+		// behind the window and nothing was any more, there is nothing to say,
+		// and no empty box to say it in.
+		if note != "" {
+			msg(note, 0x40)
+		}
 	default:
 		text := "Applied and verified:\n" + strings.Join(names, "\n") + "\n\n" + wayBack(st, r, hadWorkaround(loaded.was)) + "\n\nLaunch the game normally through Steam, GOG or its shortcut."
 		switch {
@@ -865,6 +879,21 @@ func doRemove() {
 		return
 	}
 	defer unlock()
+	// The question was about the installation as it stood before it was asked.
+	// With the folder locked it is looked at once more, as Apply does: removal
+	// goes by what is there now, and only if the answer still fits it.
+	now, e := readGame(selectedPath)
+	if e != nil || digest(now) != analyzedHash {
+		msg("The game executable has changed since the patcher looked at it, so nothing has been changed. It is being looked at again now: check the rows, then try again.", 0x30)
+		refresh(false)
+		return
+	}
+	then := st
+	if st = survey(selectedPath, now); !stillAsked(then, st, hadWorkaround(loaded.was)) {
+		msg("What is kept for this installation has changed since the question was asked, so nothing has been changed. It is being looked at again now: check the rows, then try again.", 0x30)
+		refresh(false)
+		return
+	}
 	note, done, e := removeAll(selectedPath, st, guardGame, guardedReplace)
 	switch {
 	case e != nil:

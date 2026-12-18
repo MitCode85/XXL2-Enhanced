@@ -113,9 +113,12 @@ type SettingsRecord struct {
 	// what failed.
 	Begun bool `json:",omitempty"`
 
-	// Set by a removal before it touches the settings file, and gone with the
-	// record's settings part when the removal is finished: the copy to put back
-	// if putting the earlier bindings back breaks the file, and its SHA-256.
+	// The copy to put back if a swap of the bindings breaks the settings file,
+	// and its SHA-256, where that is not the copy named above. Set by a removal
+	// before it touches the settings file, and gone with the record's settings
+	// part when the removal is finished; and by an Apply that replaces the
+	// bindings in a file the game has saved since the first copy was made,
+	// until the file is seen whole again.
 	Removing    string `json:",omitempty"`
 	RemovingSum string `json:",omitempty"`
 }
@@ -156,8 +159,8 @@ func (s *SettingsRecord) kept(dir string) []byte {
 	return b
 }
 
-// held returns the copy a removal named before it touched the settings file,
-// if it is still byte for byte the file that was saved.
+// held returns the copy named before the settings file was last touched, if
+// there is one and it is still byte for byte the file that was saved.
 func (s *SettingsRecord) held(dir string) []byte {
 	if s.Removing == "" {
 		return nil
@@ -170,24 +173,29 @@ func (s *SettingsRecord) held(dir string) []byte {
 }
 
 // backupSettings makes a copy of the settings file in the given folder and
-// returns its name. A copy with the same bytes left by an earlier attempt is
-// used as it is; a file of that name with other contents is kept and another
-// name is chosen.
-func backupSettings(dir, tag string, old []byte) (string, error) {
-	name := settingsFile + ".xxl2fix-" + tag + ".bak"
+// returns its name, and whether it made the file. A copy with the same bytes
+// left by an earlier attempt is used as it is; a file of that name with other
+// contents is kept and another name is chosen. A copy that cannot be verified
+// is taken away again.
+func backupSettings(dir, tag string, old []byte) (name string, created bool, e error) {
+	name = settingsFile + ".xxl2fix-" + tag + ".bak"
 	for n := 2; ; n++ {
 		full := filepath.Join(dir, name)
 		have, e := readRegular(full)
 		switch {
 		case e == nil && bytes.Equal(have, old):
-			return name, nil
+			return name, false, nil
 		case os.IsNotExist(e):
-			if e = writeNew(full, old); e == nil {
-				e = verify(full, digest(old))
+			if e = writeNew(full, old); e != nil {
+				return name, false, e
 			}
-			return name, e
+			if e = verify(full, digest(old)); e != nil {
+				os.Remove(full)
+				return name, false, e
+			}
+			return name, true, nil
 		case n > 9:
-			return "", fmt.Errorf("the names for it are taken")
+			return "", false, fmt.Errorf("the names for it are taken")
 		}
 		name = fmt.Sprintf("%s.xxl2fix-%s-%d.bak", settingsFile, tag, n)
 	}
@@ -344,13 +352,21 @@ func migrateSettings(exe string, s *SettingsRecord, dir, tag string, save func()
 		// still in it: the swap was not made, or was undone. It is made now.
 		// The record goes on naming the first copy, which holds the same
 		// bindings; the file as it is now is copied as well, in case the swap
-		// goes wrong.
-		if name, e = backupSettings(dir, tag, old); e != nil {
+		// goes wrong, and the record names that copy as the one to put back
+		// before the file is touched. Without that, the next click after a swap
+		// that broke the file would put the first copy back, and whatever else
+		// the game had saved since would be gone from the settings.
+		if name, _, e = backupSettings(dir, tag, old); e != nil {
 			return note + "Saved key bindings were left alone because a copy of the settings file could not be made (" + e.Error() + ")." + settingsRetry
+		}
+		s.Removing, s.RemovingSum = name, digest(old)
+		if e = save(); e != nil {
+			s.Removing, s.RemovingSum = "", ""
+			return note + "Saved key bindings were left alone because the installation record could not be updated (" + e.Error() + ")." + settingsRetry
 		}
 	default:
 		if kept == nil || !bytes.Equal(kept, old) {
-			if name, e = backupSettings(dir, tag, old); e != nil {
+			if name, _, e = backupSettings(dir, tag, old); e != nil {
 				return note + "Saved key bindings were left alone because a copy of the settings file could not be made (" + e.Error() + ")." + settingsRetry
 			}
 		}
@@ -361,7 +377,11 @@ func migrateSettings(exe string, s *SettingsRecord, dir, tag string, save func()
 			return note + "Saved key bindings were left alone because the installation record could not be updated (" + e.Error() + ")." + settingsRetry
 		}
 	}
-	switch state, e := swapBindings(path, old, off, s.Installed, replace); state {
+	state, e := swapBindings(path, old, off, s.Installed, replace)
+	if state != swapBroken {
+		s.Removing, s.RemovingSum = "", "" // the file is whole, whichever of the two it holds
+	}
+	switch state {
 	case swapUnchanged:
 		return note + "Saved key bindings could not be changed and are as they were (" + e.Error() + ")." + settingsRetry
 	case swapUndone:
@@ -430,7 +450,7 @@ func restoreSettings(exe string, s *SettingsRecord, dir, tag string, save func()
 	// settings as they are now, made first.
 	by, sum, extra := s.Backup, s.Before, ""
 	if !bytes.Equal(withBindings(now, off, s.Original), kept) {
-		name, e := backupSettings(dir, tag, now)
+		name, _, e := backupSettings(dir, tag, now)
 		if e != nil {
 			return note + "Saved key bindings have not been put back yet because a copy of the present settings could not be made first (" + e.Error() + ").", false
 		}
