@@ -10,19 +10,18 @@ XXL 2 Enhanced is an unofficial patch for Asterix & Obelix XXL 2 (2018) that add
 
 ## New in v0.2.0-beta
 
-- **Smoother movement:** the heroes no longer stick or slow to a crawl on invisible seams in the floor.
 - **Fewer camera jumps:** where the level has no floor under the camera and the view is clear, the camera keeps its place instead of jumping and going rigid; most noticeable along walls and around large objects.
-- **Boss-fight camera:** in boss fights that lock the view onto the boss, a deliberate sideways movement of the mouse frees the camera, as the right stick always did. A small nudge does not.
 - **Slopes under overhangs:** the view no longer hitches upwards as the ceiling rises.
+- **Mouse in boss fights:** where the right stick can free the camera from the boss, the mouse now can too. Fights that lock the camera for both are unchanged.
+- **Floor seams:** fixes rare spots where a hero could stick or slow to a crawl on an invisible seam in the floor.
 - **Updating from v0.1.16-beta:** close the game, run the new patcher and click **Apply changes**. Only the new corrections are added; key bindings and mouse settings are kept.
 
 ## Changes
 
 - **Better performance:** higher FPS, less stuttering and smoother movement.
-- **Smoother movement (new in v0.2.0):** the heroes no longer stick or slow to a crawl on invisible seams in the floor.
 - **Fixed keyboard controls:** corrects input bugs affecting jumping, grabbing and combinations of actions.
-- **Modern controls:** WASD (QWERTY) or ZQSD (AZERTY), mouse-look and mouse-wheel zoom, with configurable bindings and sensitivity.
-- **Improved camera:** keeps the character visible where possible, handles walls and narrow spaces more smoothly, and restores zoom after obstacles. New in v0.2.0: fewer sudden camera jumps along walls, around large objects and on slopes under overhangs, and in boss fights that lock the view onto the boss a deliberate sideways movement of the mouse frees the camera.
+- **Modern controls:** WASD (QWERTY) or ZQSD (AZERTY), mouse-look and mouse-wheel zoom, with configurable bindings and sensitivity. New in v0.2.0: in boss fights where the right stick can free the camera from the boss, the mouse now can too.
+- **Improved camera:** keeps the character visible where possible, handles walls and narrow spaces more smoothly, and restores zoom after obstacles. New in v0.2.0: fewer sudden camera jumps along walls, around large objects and on slopes under overhangs.
 - **Easy installation and removal:** checks game compatibility, automatically backs up the game executable and can undo the changes.
 
 Controllers still work. The patcher is standalone, with no telemetry or automatic updater.
