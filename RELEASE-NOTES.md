@@ -20,7 +20,7 @@ Controllers still work. The patcher is standalone, with no telemetry or automati
 
 ## New in v0.2.0-beta
 
-- **Fewer camera jumps:** where the level has no floor under the camera and the view is clear, the camera keeps its place instead of jumping and going rigid; most noticeable along walls and around large objects.
+- **Fewer camera jumps:** along walls and around large objects, the camera is less likely to jump suddenly or stop responding for a moment.
 - **Slopes under overhangs:** the view no longer hitches upwards as the ceiling rises.
 - **Mouse in boss fights:** where the right stick can free the camera from the boss, the mouse now can too. Fights that lock the camera for both are unchanged.
 - **Floor seams:** fixes rare spots where a hero could stick or slow to a crawl on an invisible seam in the floor.
